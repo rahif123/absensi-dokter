@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!$b) pindah('index.php', 'Jadwal itu sudah tidak bisa diabsen. Daftar sudah diperbarui.', 'gagal');
 
+    if (isian($_POST, 'versi') !== versiPraktik($b)) pindah('index.php', 'Data sudah berubah, periksa lagi.', 'gagal');
     $aksi = isian($_POST, 'aksi');
     if (!in_array($aksi, ['masuk', 'keluar'], true)) tolak(400, 'Permintaan tidak dikenal.');
     if ($aksi === 'masuk' && !$b['masuk'] && !$b['boleh_masuk']) {
@@ -22,9 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aksi === 'keluar' && $b['masuk'] && !$b['keluar'] && !$b['boleh_keluar']) {
         pindah('index.php', "Absen keluar {$b['nama']} sudah ditutup. Minta admin mencatatnya lewat Koreksi.", 'gagal');
     }
-    $berhasil = $aksi === 'masuk'
-        ? absenMasuk($b['id_jadwal'], $b['tanggal'], $petugas['id'], $sekarang)
-        : absenKeluar($b['id_jadwal'], $b['tanggal'], $petugas['id'], $sekarang);
+    try {
+        $berhasil = catatAbsen($b, $aksi, $petugas['id'], $sekarang);
+    } catch (DomainException $e) {
+        pindah('index.php', $e->getMessage(), 'gagal');
+    }
     if (!$berhasil) pindah('index.php', "Absen $aksi {$b['nama']} sudah tercatat sebelumnya atau belum bisa dilakukan.", 'gagal');
     pindah('index.php', "Absen $aksi {$b['nama']} tercatat pukul " . $sekarang->format('H:i') . '.');
 }
@@ -50,10 +53,11 @@ kepala('Absen Hari Ini');
         <?php if (!$b['keluar']): $aksi = $b['masuk'] ? 'keluar' : 'masuk'; $boleh = $b["boleh_$aksi"]; ?>
         <form method="post">
           <?= inputCsrf() ?>
+          <input type="hidden" name="versi" value="<?= versiPraktik($b) ?>">
           <input type="hidden" name="id_jadwal" value="<?= $b['id_jadwal'] ?>">
           <input type="hidden" name="tanggal" value="<?= $b['tanggal'] ?>">
           <button name="aksi" value="<?= $aksi ?>" class="<?= $aksi === 'keluar' ? 'keluar' : '' ?>" data-tanya="<?= h("Absen $aksi {$b['nama']} ({$b['poli']}) sekarang?") ?>"<?= $boleh ? '' : ' disabled' ?>>Absen <?= $aksi ?></button>
-          <?php if (!$boleh): ?><small><?= $sekarang < $b['buka'] ? 'Dibuka ' . $b['buka']->format('H:i') : 'Ditutup, hubungi admin' ?></small><?php endif; ?>
+          <?php if (!$boleh): ?><small><?= $b['status'] === 'izin' ? 'Periksa izin dokter' : ($sekarang < $b['buka'] ? 'Dibuka ' . $b['buka']->format('H:i') : 'Ditutup, hubungi admin') ?></small><?php endif; ?>
         </form>
         <?php endif; ?>
       </td>

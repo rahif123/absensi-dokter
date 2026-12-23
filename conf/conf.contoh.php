@@ -13,3 +13,7 @@ const BUKA_ABSEN          = 30; // menit sebelum jam mulai, tombol Absen masuk m
 const FOLDER_MYSQL        = 'C:/xampp/mysql/bin';           // tempat mysqldump dan mysql
 const FOLDER_BACKUP       = 'C:/backup-absensi-dokter';     // jangan di dalam folder web
 const FOLDER_BACKUP_KEDUA = '';                             // flashdisk/folder jaringan, contoh 'F:/backup-absensi'. Kosong = tidak dipakai
+const BATAS_DIAM = 43200; // detik
+const SIMPAN_JAM = 48;
+const SIMPAN_HARI = 30;
+const SIMPAN_BULAN = 12;

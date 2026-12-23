@@ -15,8 +15,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         pindah('dokter.php', "$nama disimpan.");
     }
     if ($aksi === 'nonaktif') {
-        foreach (jalankan('SELECT id FROM jadwal WHERE id_dokter=? AND berlaku_sampai IS NULL', [$id]) as $j) ubahJadwal($j['id'], null);
-        jalankan('UPDATE dokter SET aktif=0 WHERE id=?', [$id]);
+        try {
+            transaksi(function () use ($id) {
+                kunciDokter($id);
+                foreach (jalankan('SELECT id FROM jadwal WHERE id_dokter=? AND berlaku_sampai IS NULL', [$id]) as $j) {
+                    tutupJadwal($j['id'], $id);
+                }
+                jalankan('UPDATE dokter SET aktif=0 WHERE id=?', [$id]);
+            });
+        } catch (DomainException $e) {
+            pindah('dokter.php', $e->getMessage(), 'gagal');
+        }
         pindah('dokter.php', 'Dokter dinonaktifkan dan jadwalnya dihentikan. Rekap lama tetap tersimpan.');
     }
     if ($aksi === 'aktif') {

@@ -7,7 +7,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id   = isian($_POST, 'id');
     $aksi = isian($_POST, 'aksi');
     if ($aksi === 'hapus') {
-        $mulai = ubahJadwal($id, null);
+        $j = satuBaris('SELECT id_dokter FROM jadwal WHERE id=?', [$id]);
+        try {
+            $mulai = $j ? simpanJadwal($j['id_dokter'], $id, [], '', '', '') : null;
+        } catch (DomainException $e) {
+            pindah('jadwal.php', $e->getMessage(), 'gagal');
+        }
         if (!$mulai) pindah('jadwal.php', 'Jadwal tidak ditemukan.', 'gagal');
         pindah('jadwal.php', "Jadwal dihentikan mulai $mulai. Rekap lama tetap tersimpan.");
     }
@@ -15,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $kembali = 'jadwal.php' . ($id ? '?ubah=' . (int)$id : '');
     $poli    = isian($_POST, 'poli');
-    $hari    = array_values(array_unique(array_intersect(array_map('strval', array_keys(NAMA_HARI)), (array)($_POST['hari'] ?? []))));
+    $hari    = array_values(array_unique(array_intersect(array_map('strval', array_keys(NAMA_HARI)), array_filter((array)($_POST['hari'] ?? []), 'is_string'))));
     $mulai   = isian($_POST, 'jam_mulai');
     $selesai = isian($_POST, 'jam_selesai');
     $polaJam = '/^([01]\d|2[0-3]):[0-5]\d$/';
@@ -28,21 +33,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $idDokter = $lama ? $lama['id_dokter'] : isian($_POST, 'id_dokter');
     $dokter   = satuBaris('SELECT * FROM dokter WHERE id=? AND aktif=1', [$idDokter]);
     if (!$dokter) pindah($kembali, 'Pilih dokter dari daftar.', 'gagal');
-    foreach ($hari as $h) {
-        if (satuBaris('SELECT id FROM jadwal WHERE id_dokter=? AND hari=? AND jam_mulai=? AND berlaku_sampai IS NULL AND id<>?', [$idDokter, $h, $mulai, $id ?: 0])) {
-            pindah($kembali, "{$dokter['nama']} sudah punya jadwal hari " . NAMA_HARI[$h] . " pukul $mulai.", 'gagal');
-        }
+    try {
+        $efektif = simpanJadwal($idDokter, $id, $hari, $poli, $mulai, $selesai);
+        pindah('jadwal.php', "Jadwal {$dokter['nama']} disimpan, berlaku mulai $efektif.");
+    } catch (DomainException $e) {
+        pindah($kembali, $e->getMessage(), 'gagal');
     }
-
-    if ($lama) {
-        $mulaiBerlaku = ubahJadwal($id, ['poli' => $poli, 'hari' => $hari[0], 'jam_mulai' => $mulai, 'jam_selesai' => $selesai]);
-        pindah('jadwal.php', "Jadwal {$dokter['nama']} diubah, berlaku mulai $mulaiBerlaku.");
-    }
-    foreach ($hari as $h) {
-        jalankan('INSERT INTO jadwal (id_dokter, poli, hari, jam_mulai, jam_selesai, berlaku_dari) VALUES (?, ?, ?, ?, ?, ?)',
-                 [$idDokter, $poli, $h, $mulai, $selesai, date('Y-m-d')]);
-    }
-    pindah('jadwal.php', 'Jadwal ' . $dokter['nama'] . ' ditambahkan: ' . implode(', ', array_map(fn($h) => NAMA_HARI[$h], $hari)) . '.');
 }
 
 $ubah    = isian($_GET, 'ubah') !== '' ? satuBaris('SELECT j.*, d.nama FROM jadwal j JOIN dokter d ON d.id=j.id_dokter WHERE j.id=? AND j.berlaku_sampai IS NULL', [isian($_GET, 'ubah')]) : null;
@@ -85,7 +81,7 @@ kepala('Jadwal Praktik');
     <tr>
       <td><?= NAMA_HARI[$j['hari']] ?></td>
       <td class="jam"><?= substr($j['jam_mulai'], 0, 5) ?> – <?= substr($j['jam_selesai'], 0, 5) ?></td>
-      <td><b><?= h($j['nama']) ?></b><?php if ($j['berlaku_dari'] > date('Y-m-d')): ?><small>Berlaku mulai besok</small><?php endif; ?></td>
+      <td><b><?= h($j['nama']) ?></b><?php if ($j['berlaku_dari'] > date('Y-m-d')): ?><small>Berlaku mulai <?= tanggalIndo(tanggalDari($j['berlaku_dari'])) ?></small><?php endif; ?></td>
       <td><?= h($j['poli']) ?></td>
       <td><form method="post" class="aksi"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $j['id'] ?>">
         <a class="tombol polos" href="?ubah=<?= $j['id'] ?>">Ubah</a>

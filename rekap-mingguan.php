@@ -7,13 +7,7 @@ $dokter = ringkasDokter(barisAbsensi($senin, $minggu, new DateTimeImmutable()));
 $total  = totalDokter($dokter);
 kepala('Rekap Mingguan');
 ?>
-<form class="bilah">
-  <a class="tombol polos" href="?tanggal=<?= $senin->modify('-7 days')->format('Y-m-d') ?>">Sebelumnya</a>
-  <input type="date" name="tanggal" value="<?= $t->format('Y-m-d') ?>" aria-label="Pilih tanggal dalam minggu" data-otomatis>
-  <a class="tombol polos" href="?tanggal=<?= $senin->modify('+7 days')->format('Y-m-d') ?>">Berikutnya</a>
-  <a class="tombol polos kanan" href="export.php?jenis=mingguan&amp;tanggal=<?= $senin->format('Y-m-d') ?>">Export Excel</a>
-  <button type="button" data-cetak>Cetak</button>
-</form>
+<?php bilahRekap('mingguan', $t); ?>
 <h2><?= tanggalIndo($senin) ?> – <?= tanggalIndo($minggu) ?></h2>
 <div class="gulir"><table class="rapat">
   <thead><tr><th>Dokter</th>

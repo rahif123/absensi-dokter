@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS pengguna (
   nama VARCHAR(100) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   peran ENUM('admin','petugas') NOT NULL,
-  aktif TINYINT(1) NOT NULL DEFAULT 1
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT ck_pengguna CHECK (aktif IN (0,1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS login_gagal (
@@ -13,13 +14,16 @@ CREATE TABLE IF NOT EXISTS login_gagal (
   username VARCHAR(50) NOT NULL,
   ip VARCHAR(45) NOT NULL,
   waktu DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  KEY (ip, waktu)
+  KEY (ip, waktu),
+  INDEX ix_login_gagal_waktu (waktu),
+  INDEX ix_login_gagal_username (username, waktu)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS dokter (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nama VARCHAR(100) NOT NULL UNIQUE,
-  aktif TINYINT(1) NOT NULL DEFAULT 1
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT ck_dokter CHECK (aktif IN (0,1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Jadwal yang berubah tidak ditimpa: versi lama ditutup (berlaku_sampai) dan versi baru dibuat,
@@ -33,7 +37,9 @@ CREATE TABLE IF NOT EXISTS jadwal (
   jam_selesai TIME NOT NULL COMMENT 'lebih kecil dari jam_mulai = lewat tengah malam',
   berlaku_dari DATE NOT NULL,
   berlaku_sampai DATE NULL COMMENT 'NULL = masih berlaku',
-  FOREIGN KEY (id_dokter) REFERENCES dokter(id)
+  FOREIGN KEY (id_dokter) REFERENCES dokter(id),
+  CONSTRAINT ck_jadwal CHECK (hari BETWEEN 1 AND 7 AND jam_mulai BETWEEN '00:00:00' AND '23:59:59' AND jam_selesai BETWEEN '00:00:00' AND '23:59:59' AND jam_mulai <> jam_selesai AND (berlaku_sampai IS NULL OR berlaku_sampai >= berlaku_dari)),
+  INDEX ix_jadwal_id_dokter (id_dokter, hari, berlaku_sampai, jam_mulai)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS absensi (
@@ -52,7 +58,9 @@ CREATE TABLE IF NOT EXISTS absensi (
   FOREIGN KEY (id_jadwal) REFERENCES jadwal(id),
   FOREIGN KEY (petugas_masuk) REFERENCES pengguna(id),
   FOREIGN KEY (petugas_keluar) REFERENCES pengguna(id),
-  FOREIGN KEY (petugas_koreksi) REFERENCES pengguna(id)
+  FOREIGN KEY (petugas_koreksi) REFERENCES pengguna(id),
+  CONSTRAINT ck_absensi CHECK (keluar IS NULL OR (masuk IS NOT NULL AND keluar >= masuk)),
+  INDEX ix_absensi_keluar (keluar, tanggal)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Izin/cuti seorang dokter, atau hari libur untuk semua dokter (id_dokter NULL).
@@ -67,7 +75,9 @@ CREATE TABLE IF NOT EXISTS izin (
   dibuat_pada DATETIME NOT NULL,
   KEY (dari, sampai),
   FOREIGN KEY (id_dokter) REFERENCES dokter(id),
-  FOREIGN KEY (dibuat_oleh) REFERENCES pengguna(id)
+  FOREIGN KEY (dibuat_oleh) REFERENCES pengguna(id),
+  CONSTRAINT ck_izin CHECK (sampai >= dari AND ((id_dokter IS NULL AND jenis='Libur') OR (id_dokter IS NOT NULL AND jenis IN ('Cuti','Izin','Sakit','Dinas luar')))),
+  INDEX ix_izin_id_dokter (id_dokter, dari, sampai)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Setiap koreksi absen dicatat di sini dan tidak pernah ditimpa.

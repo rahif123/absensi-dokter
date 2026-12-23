@@ -3,32 +3,36 @@
 Aplikasi PHP native + MariaDB untuk mencatat jam masuk dan keluar dokter praktik. Berdiri sendiri, tidak terhubung ke SIMRS Khanza.
 
 ## Kebutuhan
-- PHP 8.0 sampai 8.2 dengan ekstensi `mysqli` dan `mbstring`. Sudah diuji di PHP 8.0.30 dan 8.2.37.
-- MariaDB 10.4 (versi yang dipakai saat pengujian).
+- PHP 8+ dengan mysqli (mysqlnd), mbstring dan zlib. Tes XML memerlukan DOM. Backup/restore perlu proc_open dan klien MariaDB lokal.
+- MariaDB 10.4+ dengan InnoDB. Pengujian lokal dilakukan di MariaDB 10.11.
+- Aktifkan Apache mod_alias, mod_dir dan mod_authz_core. Batasi akses virtual host ke localhost atau subnet LAN yang disetujui dan gunakan HTTPS di LAN. Jangan sajikan root repo lewat server bawaan PHP karena .htaccess diabaikan.
 
 ## Pemasangan
 1. Salin `conf/conf.contoh.php` menjadi `conf/conf.php`, lalu isi database, nama RS, dan toleransi terlambat.
 2. Jalankan `php alat/pasang.php USERNAME "Nama Lengkap"`. Perintah ini membuat tabel dan akun admin, lalu menampilkan passwordnya. Aman dijalankan ulang.
 3. Pastikan Apache membaca `.htaccess` (`AllowOverride All`), supaya folder `conf` dan `alat` tidak bisa dibuka lewat browser.
 
-Saat memperbarui versi, jalankan lagi langkah 2 dengan username admin yang sudah ada untuk menambah tabel baru. Data dan password tidak berubah.
+Untuk upgrade, ikuti [panduan migrasi](alat/migrasi/README.md). Menjalankan pasang.php saja tidak memperbarui struktur tabel lama.
+Gunakan akun aplikasi khusus dengan SELECT, INSERT, UPDATE dan DELETE pada database aplikasi. Untuk instalasi gunakan akun maintenance melalui variabel lingkungan sesi CLI ABSENSI_DB_ADMIN dan ABSENSI_DB_SECRET, lalu hapus keduanya setelah selesai. Jangan simpan akun administratif dalam konfigurasi web.
+Saat memasang virtual host, verifikasi akses HTTP ke .git, alat, conf, inc dan tests berstatus 403 atau 404 sebelum membuka akses LAN.
 
 ## Pemakaian
 - **Admin**: isi menu Dokter, lalu Jadwal, lalu buat akun petugas di Pengguna. Salah absen diperbaiki lewat Rekap Harian > Koreksi, dan alasannya wajib diisi.
 - **Izin, cuti, dan libur** (admin): isi di menu Izin & Libur. Libur berlaku untuk semua dokter; dokter yang tetap praktik, misalnya IGD, tetap bisa diabsen dan dihitung hadir.
 - **Export Excel**: ada di Rekap Harian, Mingguan, dan Bulanan. Rekap mingguan dan bulanan berisi lembar Ringkasan dan Rincian.
 - **Riwayat koreksi**: setiap koreksi tersimpan dengan jam sebelum dan sesudahnya, terlihat di halaman Koreksi.
-- **Petugas**: menekan Absen masuk dan Absen keluar di Absen Hari Ini, serta melihat rekap.
+- **Petugas**: menekan Absen masuk dan Absen keluar di Absen Hari Ini, serta melihat dan mengekspor rekap termasuk rincian koreksi.
 - **Ganti password**: klik nama sendiri di kanan atas. Admin tetap bisa mereset password orang lain di Pengguna.
 - **Belum absen keluar**: admin melihat pengingat di atas halaman jika ada praktik yang perlu dikoreksi.
 
 ## Backup
-- Pasang sekali: `powershell -ExecutionPolicy Bypass -File alat\pasang-backup.ps1`. Setelah itu backup berjalan tiap jam selama pengguna Windows itu login dan MySQL menyala.
-- Hasilnya satu file per hari di `FOLDER_BACKUP`. Disimpan 30 hari, ditambah satu file pertama tiap bulan selama 12 bulan.
+- Jalankan `php alat/backup.php` dahulu. Untuk penjadwalan jalankan `.\alat\pasang-backup.ps1` dari PowerShell. Gunakan -Php untuk lokasi lain dan -Perbarui hanya untuk task yang sama. Periksa LastTaskResult di Task Scheduler. Task berjalan tiap jam selama pengguna login.
+- Nama backup mencakup waktu dan kode acak. SIMPAN_JAM, SIMPAN_HARI, SIMPAN_BULAN memiliki nilai bawaan 48, 30, 12. Di luar jendela per jam disimpan versi terakhir tiap hari lalu tiap bulan. File dengan format lama tidak dihapus. Sediakan ruang sementara untuk dump SQL tanpa kompresi dan hasil ekspor.
 - Isi `FOLDER_BACKUP_KEDUA` dengan flashdisk atau folder jaringan. Tanpa itu, backup ikut hilang jika disk komputer rusak.
 - Admin melihat peringatan di aplikasi jika backup terakhir lebih dari 2 hari. Penyebab gagal ada di `gagal.log`.
 - File backup berisi seluruh data, termasuk hash password. Batasi siapa yang bisa membuka foldernya.
-- Memulihkan: `php alat/pulihkan.php FILE_BACKUP NAMA_DATABASE_BARU`, periksa hasilnya, lalu ganti `DB_NAMA` di `conf/conf.php`.
+- Pulihkan hanya backup tepercaya buatan aplikasi di server lokal. Atur ABSENSI_DB_ADMIN dan ABSENSI_DB_SECRET untuk sesi CLI maintenance. Akun perlu hak membuat database, membuat dan menghapus akun sementara serta memberi hak pada database tujuan. Jalankan `php alat/pulihkan.php "C:\folder backup\file.sql.gz" nama_baru`. Gzip dan daftar tabel diperiksa sebelum target dibuat. Akun impor lokal dibatasi ke target dan dilepas setelah impor.
+- Jika gagal setelah target dibuat, jangan gunakan target parsial. Periksa log lalu ulangi dengan nama lain. Periksa jumlah dan isi data, terapkan migrasi jika dump lama, siapkan hak aplikasi di target, lalu ganti DB_NAMA secara manual. Jangan menyalin password ke Git.
 
 ## Aturan perhitungan
 - Waktu absen memakai jam server.
@@ -36,4 +40,9 @@ Saat memperbarui versi, jalankan lagi langkah 2 dengan username admin yang sudah
 - Terlambat: masuk lebih dari `TOLERANSI_TERLAMBAT` menit setelah jam mulai.
 - Tidak hadir: jam praktik sudah selesai tanpa absen masuk, dan tidak ada izin atau libur di tanggal itu.
 - Minggu rekap: Senin sampai Minggu. Praktik lewat tengah malam dihitung di tanggal mulainya.
-- Jadwal yang diubah tidak mengubah rekap lama. Jika hari ini sudah diabsen, perubahan berlaku besok.
+- Jadwal yang diubah tidak mengubah rekap lama. Perubahan berlaku setelah tanggal praktik terakhir yang sudah tercatat, termasuk absen dini untuk besok.
+- Izin pribadi termasuk dinas luar memblokir masuk. Selesaikan konflik melalui koreksi atau penghapusan izin yang tercatat. Libur umum tetap memperbolehkan praktik.
+- Jadwal dokter tidak boleh bertabrakan, termasuk di pergantian hari dan minggu. Jadwal berurutan boleh berbagi batas.
+
+## Pengujian
+Dari root repo jalankan `php tests/run.php` tanpa database dan `php -d memory_limit=32M tests/besar.php` untuk ekspor sintetis. Tes integrasi opsional menambah data sintetis permanen di database uji terpisah dengan skema yang sudah dipasang. Gunakan nama berawalan absensi_test_, tentukan ABSENSI_TEST_DB, ABSENSI_TEST_USER dan ABSENSI_TEST_PASSWORD di lingkungan CLI lalu jalankan `php tests/integrasi.php`. Tes ini menjalankan dua proses untuk masing-masing pencatatan masuk dan keluar.

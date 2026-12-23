@@ -7,8 +7,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id       = (int)isian($_POST, 'id');
     $aksi     = isian($_POST, 'aksi');
     $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
-    if (in_array($aksi, ['tambah', 'password'], true) && (strlen($password) < MIN_PASSWORD || strlen($password) > 72)) {
-        pindah('pengguna.php', 'Password harus ' . MIN_PASSWORD . ' sampai 72 karakter.', 'gagal');
+    if (in_array($aksi, ['tambah', 'password'], true) && (str_contains($password, "\0") || strlen($password) < MIN_PASSWORD || strlen($password) > 72)) {
+        pindah('pengguna.php', 'Password harus ' . MIN_PASSWORD . ' sampai 72 byte.', 'gagal');
     }
     if ($aksi === 'tambah') {
         $username = isian($_POST, 'username');
@@ -23,7 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aksi === 'password') {
         $hash = password_hash($password, PASSWORD_DEFAULT);
         jalankan('UPDATE pengguna SET password_hash=? WHERE id=?', [$hash, $id]);
-        if ($id === (int)$saya['id']) $_SESSION['sidik'] = hash('sha256', $hash); // admin tidak ikut keluar
+        if ($id === (int)$saya['id']) {
+            session_regenerate_id(true);
+            $_SESSION['sidik'] = hash('sha256', $hash);
+            unset($_SESSION['csrf']);
+        }
         pindah('pengguna.php', 'Password diganti.');
     }
     if ($aksi === 'status') {

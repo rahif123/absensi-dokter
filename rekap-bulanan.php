@@ -2,7 +2,7 @@
 require_once __DIR__ . '/inti.php';
 wajibLogin();
 [$dari, $sampai] = rentangBulan(isian($_GET, 'bulan'));
-$dokter    = ringkasDokter(barisAbsensi($dari, $sampai, new DateTimeImmutable()));
+$dokter    = transaksi(fn() => ringkasDokter(iterasiAbsensi($dari, $sampai, new DateTimeImmutable()), false));
 $jenisIzin = [...JENIS_IZIN, 'Libur'];
 kepala('Rekap Bulanan');
 
@@ -11,13 +11,7 @@ $tampil = function (array $d) use ($jenisIzin) {
     foreach ($angka as $a) echo '<td class="angka">' . h($a) . '</td>';
 };
 ?>
-<form class="bilah">
-  <a class="tombol polos" href="?bulan=<?= $dari->modify('-1 month')->format('Y-m') ?>">Sebelumnya</a>
-  <input type="month" name="bulan" value="<?= $dari->format('Y-m') ?>" aria-label="Bulan" data-otomatis>
-  <a class="tombol polos" href="?bulan=<?= $dari->modify('+1 month')->format('Y-m') ?>">Berikutnya</a>
-  <a class="tombol polos kanan" href="export.php?jenis=bulanan&amp;bulan=<?= $dari->format('Y-m') ?>">Export Excel</a>
-  <button type="button" data-cetak>Cetak</button>
-</form>
+<?php bilahRekap('bulanan', $dari); ?>
 <h2><?= NAMA_BULAN[(int)$dari->format('n')] ?> <?= $dari->format('Y') ?></h2>
 <div class="gulir"><table class="rapat">
   <thead><tr><th>Dokter</th>

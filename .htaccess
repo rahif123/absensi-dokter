@@ -1,7 +1,6 @@
-# Folder dan file internal tidak boleh dibuka lewat browser
 Options -Indexes
 DirectoryIndex index.php
-RedirectMatch 404 "/(conf|alat|\.git)(/|$)"
-<FilesMatch "(\.(sql|md)|^\.gitignore|^(inti|xlsx)\.php)$">
+RedirectMatch 404 "(?i)/(conf|alat|inc|tests|\.git)(/|$)"
+<FilesMatch "(?i)(^\.|^(inti|xlsx)\.php$|\.(sql|md|log|bak|tmp|lock|gz|ps1|ini|old|swp)$|~$)">
     Require all denied
 </FilesMatch>

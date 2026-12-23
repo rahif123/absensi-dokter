@@ -6,13 +6,7 @@ $t     = tanggalDari(isian($_GET, 'tanggal'));
 $baris = barisAbsensi($t, $t, new DateTimeImmutable());
 kepala('Rekap Harian');
 ?>
-<form class="bilah">
-  <a class="tombol polos" href="?tanggal=<?= $t->modify('-1 day')->format('Y-m-d') ?>">Sebelumnya</a>
-  <input type="date" name="tanggal" value="<?= $t->format('Y-m-d') ?>" aria-label="Tanggal" data-otomatis>
-  <a class="tombol polos" href="?tanggal=<?= $t->modify('+1 day')->format('Y-m-d') ?>">Berikutnya</a>
-  <a class="tombol polos kanan" href="export.php?jenis=harian&amp;tanggal=<?= $t->format('Y-m-d') ?>">Export Excel</a>
-  <button type="button" data-cetak>Cetak</button>
-</form>
+<?php bilahRekap('harian', $t); ?>
 <h2><?= NAMA_HARI[(int)$t->format('N')] ?>, <?= tanggalIndo($t) ?></h2>
 <div class="gulir"><table>
   <thead><tr><th>Dokter</th><th>Poliklinik</th><th>Jam praktik</th><th>Masuk</th><th>Keluar</th><th>Lama praktik</th><th>Status</th><?php if ($admin): ?><th class="tanpa-cetak">Aksi</th><?php endif; ?></tr></thead>

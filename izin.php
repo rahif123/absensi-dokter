@@ -8,12 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aksi = isian($_POST, 'aksi');
     if ($aksi === 'hapus') {
         $id = (int)isian($_POST, 'id');
-        db()->begin_transaction();
-        jalankan('INSERT INTO izin_dihapus (id, id_dokter, jenis, dari, sampai, keterangan, dibuat_oleh, dibuat_pada, dihapus_oleh, dihapus_pada)
-                  SELECT id, id_dokter, jenis, dari, sampai, keterangan, dibuat_oleh, dibuat_pada, ?, ? FROM izin WHERE id=? FOR UPDATE',
-                 [$admin['id'], date('Y-m-d H:i:s'), $id]);
-        $ada = jalankan('DELETE FROM izin WHERE id=?', [$id]);
-        db()->commit();
+        $ada = hapusIzin($id, $admin);
         if (!$ada) pindah('izin.php', 'Data itu sudah dihapus sebelumnya.', 'gagal');
         pindah('izin.php', 'Data izin/libur dihapus. Rekap ikut menyesuaikan.');
     }
@@ -32,13 +27,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($sampai < $isi['dari']) $error = 'Tanggal sampai tidak boleh sebelum tanggal mulai.';
     elseif (tanggalDari($isi['dari'])->diff(tanggalDari($sampai))->days > 366) $error = 'Rentang maksimal satu tahun. Periksa lagi tahunnya.';
     elseif (mb_strlen($isi['keterangan']) > 255) $error = 'Keterangan maksimal 255 karakter.';
-    elseif ($ada = satuBaris('SELECT * FROM izin WHERE id_dokter <=> ? AND dari <= ? AND sampai >= ?', [$dokter['id'] ?? null, $sampai, $isi['dari']])) {
-        $error = "Sudah ada {$ada['jenis']} pada " . tanggalIndo(tanggalDari($ada['dari'])) . ' sampai ' . tanggalIndo(tanggalDari($ada['sampai'])) . '. Hapus dulu jika ingin menggantinya.';
-    }
     if (!$error) {
-        jalankan('INSERT INTO izin (id_dokter, jenis, dari, sampai, keterangan, dibuat_oleh, dibuat_pada) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                 [$dokter['id'] ?? null, $jenis, $isi['dari'], $sampai, $isi['keterangan'], $admin['id'], date('Y-m-d H:i:s')]);
-        pindah('izin.php', "$jenis " . ($libur ? 'untuk semua dokter' : $dokter['nama']) . ' disimpan.');
+        try {
+            simpanIzin($dokter['id'] ?? null, $jenis, $isi['dari'], $sampai, $isi['keterangan'], $admin['id']);
+            pindah('izin.php', "$jenis " . ($libur ? 'untuk semua dokter' : $dokter['nama']) . ' disimpan.');
+        } catch (DomainException $e) {
+            $error = $e->getMessage();
+        }
     }
     $_SESSION['pesan'] = ['gagal', $error];
 }

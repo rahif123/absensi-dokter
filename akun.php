@@ -6,11 +6,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     wajibCsrf();
     $isi = fn($k) => is_string($_POST[$k] ?? null) ? $_POST[$k] : ''; // password tidak dipangkas spasinya
     if (!password_verify($isi('lama'), $saya['password_hash'])) pindah('akun.php', 'Password sekarang salah.', 'gagal');
-    if (strlen($isi('baru')) < MIN_PASSWORD || strlen($isi('baru')) > 72) pindah('akun.php', 'Password baru harus ' . MIN_PASSWORD . ' sampai 72 karakter.', 'gagal');
+    if (str_contains($isi('baru'), "\0") || strlen($isi('baru')) < MIN_PASSWORD || strlen($isi('baru')) > 72) pindah('akun.php', 'Password baru harus ' . MIN_PASSWORD . ' sampai 72 byte.', 'gagal');
     if ($isi('baru') !== $isi('ulang')) pindah('akun.php', 'Password baru dan ulangannya tidak sama.', 'gagal');
     if ($isi('baru') === $isi('lama')) pindah('akun.php', 'Password baru harus berbeda dari yang sekarang.', 'gagal');
     $hash = password_hash($isi('baru'), PASSWORD_DEFAULT);
-    jalankan('UPDATE pengguna SET password_hash=? WHERE id=?', [$hash, $saya['id']]);
+    if (jalankan('UPDATE pengguna SET password_hash=? WHERE id=? AND password_hash=?', [$hash, $saya['id'], $saya['password_hash']]) !== 1) {
+        pindah('login.php', 'Data akun berubah. Silakan masuk ulang.', 'gagal');
+    }
+    unset($_SESSION['csrf']);
     session_regenerate_id(true);
     $_SESSION['sidik'] = hash('sha256', $hash); // sesi ini tetap masuk, sesi di perangkat lain keluar
     pindah('akun.php', 'Password diganti. Perangkat lain yang memakai akun ini harus login lagi.');
