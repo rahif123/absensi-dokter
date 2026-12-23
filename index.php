@@ -1,0 +1,57 @@
+<?php
+require_once __DIR__ . '/inti.php';
+$petugas  = wajibLogin();
+$sekarang = new DateTimeImmutable();
+$daftar   = daftarAbsen($sekarang);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    wajibCsrf();
+    // Hanya praktik yang sedang tampil di daftar yang boleh diabsen.
+    $b = null;
+    foreach ($daftar as $x) {
+        if ((string)$x['id_jadwal'] === isian($_POST, 'id_jadwal') && $x['tanggal'] === isian($_POST, 'tanggal')) $b = $x;
+    }
+    if (!$b) pindah('index.php', 'Jadwal itu sudah tidak bisa diabsen. Daftar sudah diperbarui.', 'gagal');
+
+    $aksi = isian($_POST, 'aksi');
+    if (!in_array($aksi, ['masuk', 'keluar'], true)) tolak(400, 'Permintaan tidak dikenal.');
+    $berhasil = $aksi === 'masuk'
+        ? absenMasuk($b['id_jadwal'], $b['tanggal'], $petugas['id'], $sekarang)
+        : absenKeluar($b['id_jadwal'], $b['tanggal'], $petugas['id'], $sekarang);
+    if (!$berhasil) pindah('index.php', "Absen $aksi {$b['nama']} sudah tercatat sebelumnya atau belum bisa dilakukan.", 'gagal');
+    pindah('index.php', "Absen $aksi {$b['nama']} tercatat pukul " . $sekarang->format('H:i') . '.');
+}
+
+kepala('Absen Hari Ini');
+?>
+<div class="bilah">
+  <strong><?= NAMA_HARI[(int)$sekarang->format('N')] ?>, <?= tanggalIndo($sekarang) ?></strong>
+  <span class="kanan" id="jam" data-server="<?= $sekarang->getTimestamp() ?>"><?= $sekarang->format('H:i:s') ?></span>
+</div>
+<div class="gulir"><table class="kartu">
+  <thead><tr><th>Dokter</th><th>Poliklinik</th><th>Jam praktik</th><th>Masuk</th><th>Keluar</th><th>Status</th><th>Absen</th></tr></thead>
+  <tbody>
+  <?php foreach ($daftar as $b): ?>
+    <tr>
+      <td><b><?= h($b['nama']) ?></b><?php if ($b['tanggal'] !== $sekarang->format('Y-m-d')): ?><small>Praktik kemarin, <?= tanggalIndo(new DateTimeImmutable($b['tanggal'])) ?></small><?php endif; ?></td>
+      <td><?= h($b['poli']) ?></td>
+      <td class="jam"><?= $b['mulai']->format('H:i') ?> – <?= $b['selesai']->format('H:i') ?></td>
+      <td class="jam" data-label="Masuk"><?= jam($b["masuk"]) ?></td>
+      <td class="jam" data-label="Keluar"><?= jam($b["keluar"]) ?></td>
+      <td><?= tandaStatus($b) ?></td>
+      <td class="absen">
+        <?php if (!$b['keluar']): $aksi = $b['masuk'] ? 'keluar' : 'masuk'; ?>
+        <form method="post">
+          <?= inputCsrf() ?>
+          <input type="hidden" name="id_jadwal" value="<?= $b['id_jadwal'] ?>">
+          <input type="hidden" name="tanggal" value="<?= $b['tanggal'] ?>">
+          <button name="aksi" value="<?= $aksi ?>" class="<?= $aksi === 'keluar' ? 'keluar' : '' ?>" data-tanya="<?= h("Absen $aksi {$b['nama']} ({$b['poli']}) sekarang?") ?>">Absen <?= $aksi ?></button>
+        </form>
+        <?php endif; ?>
+      </td>
+    </tr>
+  <?php endforeach; ?>
+  <?php if (!$daftar): ?><tr><td colspan="7" class="kosong">Tidak ada jadwal praktik hari ini.<?= $petugas['peran'] === 'admin' ? ' Tambahkan di menu <a href="jadwal.php">Jadwal</a>.' : '' ?></td></tr><?php endif; ?>
+  </tbody>
+</table></div>
+<?php kaki();
