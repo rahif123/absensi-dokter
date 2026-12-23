@@ -10,9 +10,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aksi === 'simpan') {
         if ($nama === '' || mb_strlen($nama) > 100) pindah('dokter.php', 'Nama dokter wajib diisi, maksimal 100 karakter.', 'gagal');
         if (satuBaris('SELECT id FROM dokter WHERE nama=? AND id<>?', [$nama, $id ?: 0])) pindah('dokter.php', "Dokter $nama sudah ada di daftar.", 'gagal');
-        if ($id) jalankan('UPDATE dokter SET nama=? WHERE id=?', [$nama, $id]);
-        else     jalankan('INSERT INTO dokter (nama) VALUES (?)', [$nama]);
-        pindah('dokter.php', "$nama disimpan.");
+        try {
+            if ($id) jalankan('UPDATE dokter SET nama=? WHERE id=?', [$nama, $id]);
+            else jalankan('INSERT INTO dokter (nama) VALUES (?)', [$nama]);
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() !== 1062) throw $e;
+            pindah('dokter.php', "Dokter $nama sudah ada di daftar.", 'gagal');
+        }
+        $lagi = !$id && isian($_POST, 'lagi') === '1';
+        pindah($lagi ? 'dokter.php?tambah=1' : 'dokter.php', "$nama disimpan.");
     }
     if ($aksi === 'nonaktif') {
         try {
@@ -37,23 +43,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $dokter = jalankan('SELECT d.*, COUNT(j.id) AS jadwal FROM dokter d LEFT JOIN jadwal j ON j.id_dokter=d.id AND j.berlaku_sampai IS NULL
                     GROUP BY d.id ORDER BY d.aktif DESC, d.nama');
-kepala('Dokter');
+$ubah = isian($_GET, 'ubah') !== '' ? satuBaris('SELECT id,nama FROM dokter WHERE id=?', [isian($_GET, 'ubah')]) : null;
+kepala('Daftar Dokter');
+mulaiForm('dokter.php', $ubah ? 'Ubah Dokter' : 'Tambah Dokter', 'simpan', true, (bool)$ubah);
 ?>
-<form method="post" class="kotak isian">
-  <?= inputCsrf() ?>
-  <label>Nama dokter baru <input name="nama" size="40" maxlength="100" required></label>
-  <button name="aksi" value="simpan">Tambah dokter</button>
-</form>
-<div class="gulir"><table>
+<?php if ($ubah): ?><input type="hidden" name="id" value="<?= $ubah['id'] ?>"><?php endif; ?>
+<label class="penuh">Nama dokter<input name="nama" autocomplete="off" placeholder="Misalnya dr. Andi Pratama" value="<?= h($ubah['nama'] ?? '') ?>" maxlength="100" required></label>
+<?php akhirForm($ubah ? 'Simpan Perubahan' : 'Simpan', !$ubah); ?>
+<div class="gulir"><table class="kelola" data-cari="Cari nama dokter">
   <thead><tr><th>Nama</th><th class="angka">Jadwal per minggu</th><th>Status</th><th>Aksi</th></tr></thead>
   <tbody>
   <?php foreach ($dokter as $d): ?>
     <tr>
-      <td><form method="post" class="aksi"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $d['id'] ?>">
-        <input name="nama" size="36" maxlength="100" value="<?= h($d['nama']) ?>" aria-label="Nama dokter" style="margin:0" required><button name="aksi" value="simpan" class="polos">Simpan nama</button></form></td>
+      <td><b><?= h($d['nama']) ?></b></td>
       <td class="angka"><?= $d['jadwal'] ?></td>
-      <td><?= $d['aktif'] ? 'Aktif' : 'Nonaktif' ?></td>
-      <td><form method="post"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $d['id'] ?>">
+      <td><?= statusAktif($d['aktif']) ?></td>
+      <td><form method="post" class="aksi"><a class="tombol polos" href="?ubah=<?= $d['id'] ?>" data-dialog>Ubah</a><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $d['id'] ?>">
         <?php if ($d['aktif']): ?><button name="aksi" value="nonaktif" class="polos" data-tanya="<?= h("Nonaktifkan {$d['nama']} dan hentikan semua jadwalnya?") ?>">Nonaktifkan</button>
         <?php else: ?><button name="aksi" value="aktif" class="polos">Aktifkan</button><?php endif; ?></form></td>
     </tr>

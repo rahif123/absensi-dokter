@@ -35,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = $e->getMessage();
         }
     }
+    if (($_SERVER['HTTP_X_FORM_MODAL'] ?? '') === '1') pindah('izin.php', $error, 'gagal');
     $_SESSION['pesan'] = ['gagal', $error];
 }
 
@@ -46,22 +47,17 @@ $dihapus = jalankan('SELECT i.*, d.nama, p.nama AS pembuat, x.nama AS penghapus 
 $rentang = fn($i) => tanggalIndo(tanggalDari($i['dari'])) . ($i['sampai'] !== $i['dari'] ? ' – ' . tanggalIndo(tanggalDari($i['sampai'])) : '');
 kepala('Izin & Libur');
 ?>
-<form method="post" class="kotak">
-  <?= inputCsrf() ?>
-  <h2>Tambah izin atau libur</h2>
-  <div class="isian">
+<?php mulaiForm('izin.php', 'Tambah Izin atau Libur', 'simpan', false, isset($error)); ?>
     <label>Untuk <select name="untuk" id="untuk" required><option value="">Pilih dokter</option>
       <option value="semua"<?= $isi['untuk'] === 'semua' ? ' selected' : '' ?>>Semua dokter (hari libur)</option>
       <?php foreach ($dokter as $d): ?><option value="<?= $d['id'] ?>"<?= $isi['untuk'] === (string)$d['id'] ? ' selected' : '' ?>><?= h($d['nama']) ?></option><?php endforeach; ?></select></label>
     <label id="jenis">Jenis <select name="jenis"><?php foreach (JENIS_IZIN as $x): ?><option<?= $isi['jenis'] === $x ? ' selected' : '' ?>><?= h($x) ?></option><?php endforeach; ?></select></label>
     <label>Dari <input type="date" name="dari" value="<?= h($isi['dari']) ?>" required></label>
     <label>Sampai (kosongkan jika sehari) <input type="date" name="sampai" value="<?= h($isi['sampai']) ?>"></label>
-    <label>Keterangan (boleh kosong) <input name="keterangan" size="30" maxlength="255" value="<?= h($isi['keterangan']) ?>"></label>
-    <button name="aksi" value="simpan">Simpan</button>
-  </div>
-  <p class="ket" style="margin-top:12px">Dokter yang tetap praktik saat izin atau libur, misalnya di IGD, tetap bisa diabsen dan dihitung hadir. Keterangan terlihat oleh petugas dan ikut tercetak di rekap harian.</p>
-</form>
-<div class="gulir"><table>
+    <label class="penuh">Keterangan (opsional) <input name="keterangan" size="30" maxlength="255" value="<?= h($isi['keterangan']) ?>"></label>
+    <p class="ket penuh">Izin pribadi memblokir absen masuk. Saat libur umum, dokter tetap bisa absen. Keterangan terlihat oleh petugas dan tercetak di rekap harian.</p>
+<?php akhirForm(); ?>
+<div class="gulir"><table class="kelola" data-cari="Cari di 200 izin atau libur terakhir">
   <thead><tr><th>Tanggal</th><th>Dokter</th><th>Jenis</th><th>Keterangan</th><th>Dicatat oleh</th><th>Aksi</th></tr></thead>
   <tbody>
   <?php foreach ($daftar as $i): ?>
@@ -71,7 +67,7 @@ kepala('Izin & Libur');
       <td><span class="st izin"><?= h($i['jenis']) ?></span></td>
       <td><?= h($i['keterangan']) ?></td>
       <td><?= h($i['pembuat']) ?></td>
-      <td><form method="post"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $i['id'] ?>">
+      <td><form class="aksi" method="post"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $i['id'] ?>">
         <button name="aksi" value="hapus" class="polos" data-tanya="<?= h("Hapus {$i['jenis']} " . ($i['nama'] ?? 'semua dokter') . '? Tanggal yang sudah lewat bisa berubah menjadi Tidak hadir.') ?>">Hapus</button></form></td>
     </tr>
   <?php endforeach; ?>
@@ -80,7 +76,7 @@ kepala('Izin & Libur');
 </table></div>
 <?php if ($dihapus): ?>
 <h2>Riwayat yang dihapus</h2>
-<div class="gulir"><table>
+<div class="gulir"><table class="kelola" data-cari="Cari di 100 riwayat terakhir">
   <thead><tr><th>Tanggal</th><th>Dokter</th><th>Jenis</th><th>Keterangan</th><th>Dicatat oleh</th><th>Dihapus oleh</th></tr></thead>
   <tbody>
   <?php foreach ($dihapus as $i): ?>

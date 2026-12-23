@@ -18,7 +18,7 @@ function kepala($judul) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= h($judul) ?> - Absensi Dokter</title>
-  <link rel="stylesheet" href="aset/gaya.css">
+  <link rel="stylesheet" href="aset/gaya.css?v=2">
 </head>
 <body>
 <header>
@@ -29,16 +29,20 @@ function kepala($judul) {
       <a href="<?= h($url) ?>"<?= $url === $ini ? ' class="aktif" aria-current="page"' : '' ?>><?= h($label) ?></a>
     <?php endforeach; ?>
   </nav>
-  <form method="post" action="logout.php" class="akun"><?= inputCsrf() ?><a href="akun.php" title="Ganti password"><?= h($p['nama']) ?></a><button class="polos">Logout</button></form>
+  <form method="post" action="logout.php" class="akun"><?= inputCsrf() ?><a href="akun.php" data-dialog title="Ganti password" aria-label="Ganti password <?= h($p['nama']) ?>"><?= h($p['nama']) ?></a><button class="polos">Logout</button></form>
   <?php endif; ?>
 </header>
 <main>
-<h1><?= h($judul) ?></h1>
+<div class="judul"><h1><?= h($judul) ?></h1></div>
 <?php
     if (isset($_SESSION['pesan'])) {
         [$jenis, $teks] = $_SESSION['pesan'];
         unset($_SESSION['pesan']);
-        echo '<p class="pesan ' . h($jenis) . '" role="status">' . h($teks) . '</p>';
+        if ($jenis === 'ok') {
+            echo '<div class="sukses" role="status"><span aria-hidden="true">✓</span><span>' . h($teks) . '</span><button type="button" aria-label="Tutup notifikasi" hidden>×</button></div>';
+        } else {
+            echo '<p class="pesan ' . h($jenis) . '" role="alert">' . h($teks) . '</p>';
+        }
     }
     if ($p && $p['peran'] === 'admin' && $ini !== 'belum-keluar.php') {
         $n = jumlahPerluKoreksi(new DateTimeImmutable());
@@ -51,6 +55,57 @@ function kepala($judul) {
     }
 }
 
+function statusAktif($aktif) {
+    return $aktif ? '<span class="st hidup">Aktif</span>' : '<span class="st mati">Nonaktif</span>';
+}
+
+// Tanpa JavaScript formulir tetap tersedia di dalam details.
+function mulaiForm($halaman, $judul, $aksi, $kecil = false, $edit = false) {
+    $buka = $edit || isian($_GET, 'tambah') === '1';
+    ?>
+    <details data-panel class="panel<?= $kecil ? ' kecil' : '' ?>"<?= $buka ? ' open' : '' ?>>
+      <summary class="tombol"><?= $edit ? '' : '<span aria-hidden="true">＋</span> ' ?><?= h($judul) ?></summary>
+      <form class="form-data" action="<?= h($halaman) ?>" method="post">
+        <?= inputCsrf() ?>
+        <?php if ($aksi !== ''): ?><input type="hidden" name="aksi" value="<?= h($aksi) ?>"><?php endif; ?>
+        <div class="atas-form">
+          <h2 id="judul-form"><?= h($judul) ?></h2>
+          <button hidden type="button" data-tutup aria-label="Tutup formulir">×</button>
+        </div>
+        <div class="isi-form">
+          <p class="pesan gagal penuh" role="alert" tabindex="-1" hidden></p>
+    <?php
+}
+
+function akhirForm($teks = 'Simpan', $lagi = false) {
+    ?>
+        </div>
+        <div class="bawah-form">
+          <button hidden type="button" class="polos batal" data-tutup>Batal</button>
+          <button type="submit"><?= h($teks) ?></button>
+          <?php if ($lagi): ?><button class="polos lagi" type="submit" name="lagi" value="1">Simpan &amp; Tambah Lagi</button><?php endif; ?>
+        </div>
+      </form>
+    </details>
+    <?php
+}
+
 function kaki() {
-    echo "</main>\n<script src=\"aset/aplikasi.js\"></script>\n</body>\n</html>\n";
+    ?>
+    </main>
+    <dialog id="form-modal" aria-labelledby="judul-form"></dialog>
+    <dialog id="konfirmasi" class="kecil" aria-labelledby="judul-konfirmasi" aria-describedby="pertanyaan">
+      <form method="dialog">
+        <div class="atas-form"><h2 id="judul-konfirmasi">Konfirmasi</h2></div>
+        <p id="pertanyaan"></p>
+        <div class="bawah-form">
+          <button class="polos batal" value="batal" autofocus>Batal</button>
+          <button value="ya">Lanjutkan</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="aset/aplikasi.js?v=2"></script>
+    </body>
+    </html>
+    <?php
 }

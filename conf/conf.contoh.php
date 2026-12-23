@@ -6,7 +6,7 @@ const DB_USER     = 'USER_DATABASE';
 const DB_PASSWORD = 'PASSWORD_DATABASE';
 const DB_NAMA     = 'absensi_dokter';
 
-const NAMA_RS             = 'Nama Rumah Sakit';
+const NAMA_RS             = 'Rumah Sakit Surya Insani';
 const TOLERANSI_TERLAMBAT = 15; // menit setelah jam mulai sebelum dihitung terlambat
 const BUKA_ABSEN          = 30; // menit sebelum jam mulai, tombol Absen masuk mulai bisa diklik
 

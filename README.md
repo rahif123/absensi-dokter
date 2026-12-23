@@ -46,3 +46,10 @@ Saat memasang virtual host, verifikasi akses HTTP ke .git, alat, conf, inc dan t
 
 ## Pengujian
 Dari root repo jalankan `php tests/run.php` tanpa database dan `php -d memory_limit=32M tests/besar.php` untuk ekspor sintetis. Tes integrasi opsional menambah data sintetis permanen di database uji terpisah dengan skema yang sudah dipasang. Gunakan nama berawalan absensi_test_, tentukan ABSENSI_TEST_DB, ABSENSI_TEST_USER dan ABSENSI_TEST_PASSWORD di lingkungan CLI lalu jalankan `php tests/integrasi.php`. Tes ini menjalankan dua proses untuk masing-masing pencatatan masuk dan keluar.
+## Formulir dan pencarian
+
+- Gunakan tombol tambah di kanan atas. Untuk dokter dan jadwal, pilih **Simpan & Tambah Lagi** agar formulir kosong langsung terbuka setelah data tersimpan.
+- Formulir bisa ditutup dengan Batal, tombol silang, atau Escape. Jika validasi ditolak, perbaiki isian dalam dialog yang sama. Koreksi tetap memiliki halaman riwayat sendiri.
+- Pencarian menyaring baris yang dimuat di layar. Daftar izin memuat 200 entri terbaru dan riwayat penghapusan memuat 100 entri terbaru. Filter status tersedia untuk dokter dan pengguna.
+- Total rekap, cetak dan Excel selalu mencakup seluruh periode. Pencarian hanya memengaruhi tampilan layar.
+- Gunakan browser modern dengan dukungan HTML dialog. Tanpa JavaScript, formulir tetap bisa dibuka melalui panel atau tautan halaman. Fitur pencarian, konfirmasi interaktif dan notifikasi sementara membutuhkan JavaScript.

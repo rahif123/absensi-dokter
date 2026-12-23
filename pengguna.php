@@ -22,7 +22,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($aksi === 'password') {
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        jalankan('UPDATE pengguna SET password_hash=? WHERE id=?', [$hash, $id]);
+        if (!jalankan('UPDATE pengguna SET password_hash=? WHERE id=?', [$hash, $id])) {
+            pindah('pengguna.php', 'Pengguna tidak ditemukan.', 'gagal');
+        }
         if ($id === (int)$saya['id']) {
             session_regenerate_id(true);
             $_SESSION['sidik'] = hash('sha256', $hash);
@@ -39,29 +41,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pengguna = jalankan('SELECT * FROM pengguna ORDER BY aktif DESC, nama');
+$target = isian($_GET, 'sandi') !== '' ? satuBaris('SELECT id,nama,username FROM pengguna WHERE id=?', [isian($_GET, 'sandi')]) : null;
 kepala('Pengguna');
+if ($target):
+    mulaiForm('pengguna.php', 'Ganti Password', 'password', true, true);
 ?>
-<form method="post" class="kotak">
-  <?= inputCsrf() ?>
-  <h2>Tambah akun</h2>
-  <div class="isian">
-    <label>Nama <input name="nama" maxlength="100" required></label>
-    <label>Username <input name="username" maxlength="50" autocomplete="off" required></label>
-    <label>Password <input type="password" name="password" minlength="<?= MIN_PASSWORD ?>" autocomplete="new-password" required></label>
-    <label>Peran <select name="peran"><option value="petugas">Petugas</option><option value="admin">Admin</option></select></label>
-    <button name="aksi" value="tambah">Tambah akun</button>
-  </div>
-</form>
-<div class="gulir"><table>
-  <thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th>Ganti password</th><th>Aksi</th></tr></thead>
+    <input type="hidden" name="id" value="<?= $target['id'] ?>">
+    <p class="penuh"><b><?= h($target['nama']) ?></b> (<?= h($target['username']) ?>)</p>
+    <label class="penuh">Password baru<input type="password" name="password" minlength="<?= MIN_PASSWORD ?>" autocomplete="new-password" required></label>
+    <p class="ket penuh">Minimal <?= MIN_PASSWORD ?> karakter dan maksimal 72 byte.</p>
+<?php
+    akhirForm('Ganti Password');
+else:
+    mulaiForm('pengguna.php', 'Tambah Pengguna', 'tambah');
+?>
+    <label class="penuh">Nama lengkap<input name="nama" maxlength="100" required></label>
+    <label>Username<input name="username" minlength="3" maxlength="50" autocomplete="off" required></label>
+    <label>Peran<select name="peran"><option value="petugas">Petugas</option><option value="admin">Admin</option></select></label>
+    <label class="penuh">Password<input type="password" name="password" minlength="<?= MIN_PASSWORD ?>" autocomplete="new-password" required></label>
+    <p class="ket penuh">Minimal <?= MIN_PASSWORD ?> karakter dan maksimal 72 byte.</p>
+<?php akhirForm(); endif; ?>
+<div class="gulir"><table class="kelola" data-cari="Cari nama, username, atau peran">
+  <thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead>
   <tbody>
   <?php foreach ($pengguna as $u): ?>
     <tr>
-      <td><b><?= h($u['nama']) ?></b></td><td><?= h($u['username']) ?></td><td><?= ucfirst($u['peran']) ?></td><td><?= $u['aktif'] ? 'Aktif' : 'Nonaktif' ?></td>
-      <td><form method="post" class="aksi"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $u['id'] ?>">
-        <input type="password" name="password" minlength="<?= MIN_PASSWORD ?>" autocomplete="new-password" aria-label="Password baru <?= h($u['nama']) ?>" style="margin:0" required><button name="aksi" value="password" class="polos">Ganti</button></form></td>
-      <td><?php if ($u['id'] != $saya['id']): ?><form method="post"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $u['id'] ?>">
-        <button name="aksi" value="status" class="polos"><?= $u['aktif'] ? 'Nonaktifkan' : 'Aktifkan' ?></button></form><?php endif; ?></td>
+      <td><b><?= h($u['nama']) ?></b></td><td><?= h($u['username']) ?></td><td><?= h(ucfirst($u['peran'])) ?></td><td><?= statusAktif($u['aktif']) ?></td>
+      <td><div class="aksi"><a class="tombol polos" href="?sandi=<?= $u['id'] ?>" data-dialog>Ganti Password</a>
+      <?php if ($u['id'] != $saya['id']): ?><form method="post"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $u['id'] ?>">
+        <button name="aksi" value="status" class="polos<?= $u['aktif'] ? ' bahaya' : '' ?>" data-tanya="<?= h(($u['aktif'] ? 'Nonaktifkan' : 'Aktifkan') . ' akun ' . $u['nama'] . '?') ?>"><?= $u['aktif'] ? 'Nonaktifkan' : 'Aktifkan' ?></button></form><?php endif; ?></div></td>
     </tr>
   <?php endforeach; ?>
   </tbody>

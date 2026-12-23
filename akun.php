@@ -16,16 +16,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     unset($_SESSION['csrf']);
     session_regenerate_id(true);
     $_SESSION['sidik'] = hash('sha256', $hash); // sesi ini tetap masuk, sesi di perangkat lain keluar
-    pindah('akun.php', 'Password diganti. Perangkat lain yang memakai akun ini harus login lagi.');
+    pindah('index.php', 'Password diganti. Perangkat lain yang memakai akun ini harus login lagi.');
 }
 kepala('Ganti Password');
-?>
-<form method="post" class="kotak masuk" style="margin:0">
-  <?= inputCsrf() ?>
+mulaiForm('akun.php', 'Ganti Password', '', true, true); ?>
   <input type="hidden" name="username" value="<?= h($saya['username']) ?>" autocomplete="username">
-  <label>Password sekarang <input type="password" name="lama" autocomplete="current-password" required></label>
-  <label>Password baru (minimal <?= MIN_PASSWORD ?> karakter) <input type="password" name="baru" minlength="<?= MIN_PASSWORD ?>" autocomplete="new-password" required></label>
-  <label>Ulangi password baru <input type="password" name="ulang" minlength="<?= MIN_PASSWORD ?>" autocomplete="new-password" required></label>
-  <button>Ganti password</button>
-</form>
-<?php kaki();
+  <label class="penuh">Password sekarang <input type="password" name="lama" autocomplete="current-password" required></label>
+  <label class="penuh">Password baru (minimal <?= MIN_PASSWORD ?> karakter) <input type="password" name="baru" minlength="<?= MIN_PASSWORD ?>" autocomplete="new-password" required></label>
+  <label class="penuh">Ulangi password baru <input type="password" name="ulang" minlength="<?= MIN_PASSWORD ?>" autocomplete="new-password" required></label>
+<?php akhirForm('Ganti Password'); kaki();
