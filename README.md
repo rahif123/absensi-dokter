@@ -2,6 +2,10 @@
 
 Aplikasi PHP native + MariaDB untuk mencatat jam masuk dan keluar dokter praktik. Berdiri sendiri, tidak terhubung ke SIMRS Khanza.
 
+## Kebutuhan
+- PHP 8.0 sampai 8.2 dengan ekstensi `mysqli` dan `mbstring`. Sudah diuji di PHP 8.0.30 dan 8.2.37.
+- MariaDB 10.4 (versi yang dipakai saat pengujian).
+
 ## Pemasangan
 1. Salin `conf/conf.contoh.php` menjadi `conf/conf.php`, lalu isi database, nama RS, dan toleransi terlambat.
 2. Jalankan `php alat/pasang.php USERNAME "Nama Lengkap"`. Perintah ini membuat tabel dan akun admin, lalu menampilkan passwordnya. Aman dijalankan ulang.
