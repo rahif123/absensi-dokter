@@ -48,6 +48,7 @@ button, .tombol { font: inherit; font-weight: 700; border: 1px solid var(--green
 button:hover, .tombol:hover { background: var(--green-dark); }
 button.keluar { background: var(--red); border-color: var(--red); }
 button.keluar:hover { background: #A32521; }
+button:disabled, button:disabled:hover { background: #E9EDEB; border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 button.polos, .tombol.polos { background: #fff; color: var(--green-dark); border-color: var(--line); }
 button.polos:hover, .tombol.polos:hover { background: var(--green-soft); }
 .absen button { min-width: 130px; padding: 11px 16px; }
@@ -64,6 +65,8 @@ legend { font-weight: 600; font-size: .88rem; padding: 0; }
 .hari input { margin: 0; }
 .aksi { display: flex; gap: 6px; align-items: center; }
 .pesan { padding: 10px 14px; margin-bottom: 14px; font-weight: 600; background: var(--green-soft); color: var(--green-dark); }
+.pesan.ingat { background: var(--amber-soft); color: var(--amber); }
+.pesan.ingat a { color: inherit; }
 .pesan.gagal { background: var(--red-soft); color: var(--red); }
 .masuk { max-width: 360px; margin: 6vh auto 0; }
 .masuk label { display: block; margin-bottom: 14px; }
@@ -77,6 +80,7 @@ legend { font-weight: 600; font-size: .88rem; padding: 0; }
   .kartu tr { padding: 12px 14px; border-top: 1px solid var(--line); }
   .kartu td { border: 0; padding: 2px 0; }
   .kartu td[data-label]::before { content: attr(data-label) ': '; color: var(--muted); }
+  .kartu .absen small { text-align: center; }
   .kartu .absen button { width: 100%; margin-top: 8px; }
 }
 @media print {

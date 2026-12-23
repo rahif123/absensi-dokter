@@ -15,6 +15,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $aksi = isian($_POST, 'aksi');
     if (!in_array($aksi, ['masuk', 'keluar'], true)) tolak(400, 'Permintaan tidak dikenal.');
+    if ($aksi === 'masuk' && !$b['masuk'] && !$b['boleh_masuk']) {
+        pindah('index.php', $sekarang < $b['buka'] ? "Absen masuk {$b['nama']} baru dibuka pukul " . $b['buka']->format('H:i') . '.'
+            : "Jam praktik {$b['nama']} sudah selesai. Minta admin mencatatnya lewat Koreksi.", 'gagal');
+    }
+    if ($aksi === 'keluar' && $b['masuk'] && !$b['keluar'] && !$b['boleh_keluar']) {
+        pindah('index.php', "Absen keluar {$b['nama']} sudah ditutup. Minta admin mencatatnya lewat Koreksi.", 'gagal');
+    }
     $berhasil = $aksi === 'masuk'
         ? absenMasuk($b['id_jadwal'], $b['tanggal'], $petugas['id'], $sekarang)
         : absenKeluar($b['id_jadwal'], $b['tanggal'], $petugas['id'], $sekarang);
@@ -33,19 +40,20 @@ kepala('Absen Hari Ini');
   <tbody>
   <?php foreach ($daftar as $b): ?>
     <tr>
-      <td><b><?= h($b['nama']) ?></b><?php if ($b['tanggal'] !== $sekarang->format('Y-m-d')): ?><small>Praktik kemarin, <?= tanggalIndo(new DateTimeImmutable($b['tanggal'])) ?></small><?php endif; ?></td>
+      <td><b><?= h($b['nama']) ?></b><?php if ($b['tanggal'] !== $sekarang->format('Y-m-d')): ?><small>Praktik <?= $b['tanggal'] < $sekarang->format('Y-m-d') ? 'kemarin' : 'besok' ?>, <?= tanggalIndo(new DateTimeImmutable($b['tanggal'])) ?></small><?php endif; ?></td>
       <td><?= h($b['poli']) ?></td>
       <td class="jam"><?= $b['mulai']->format('H:i') ?> – <?= $b['selesai']->format('H:i') ?></td>
       <td class="jam" data-label="Masuk"><?= jam($b["masuk"]) ?></td>
       <td class="jam" data-label="Keluar"><?= jam($b["keluar"]) ?></td>
       <td><?= tandaStatus($b) ?></td>
       <td class="absen">
-        <?php if (!$b['keluar']): $aksi = $b['masuk'] ? 'keluar' : 'masuk'; ?>
+        <?php if (!$b['keluar']): $aksi = $b['masuk'] ? 'keluar' : 'masuk'; $boleh = $b["boleh_$aksi"]; ?>
         <form method="post">
           <?= inputCsrf() ?>
           <input type="hidden" name="id_jadwal" value="<?= $b['id_jadwal'] ?>">
           <input type="hidden" name="tanggal" value="<?= $b['tanggal'] ?>">
-          <button name="aksi" value="<?= $aksi ?>" class="<?= $aksi === 'keluar' ? 'keluar' : '' ?>" data-tanya="<?= h("Absen $aksi {$b['nama']} ({$b['poli']}) sekarang?") ?>">Absen <?= $aksi ?></button>
+          <button name="aksi" value="<?= $aksi ?>" class="<?= $aksi === 'keluar' ? 'keluar' : '' ?>" data-tanya="<?= h("Absen $aksi {$b['nama']} ({$b['poli']}) sekarang?") ?>"<?= $boleh ? '' : ' disabled' ?>>Absen <?= $aksi ?></button>
+          <?php if (!$boleh): ?><small><?= $sekarang < $b['buka'] ? 'Dibuka ' . $b['buka']->format('H:i') : 'Ditutup, hubungi admin' ?></small><?php endif; ?>
         </form>
         <?php endif; ?>
       </td>

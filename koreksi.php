@@ -9,6 +9,9 @@ foreach (barisAbsensi($t, $t, $sekarang) as $x) {
 }
 if (!$b) tolak(404, 'Jadwal tidak ditemukan.');
 
+$dariDaftar = isian($_GET, 'dari') === 'belum-keluar';
+$kembali = $dariDaftar ? 'belum-keluar.php' : 'rekap-harian.php?tanggal=' . $b['tanggal'];
+$palingAwal = min($t, $b['buka']); // praktik tepat setelah tengah malam bisa diabsen sejak malam sebelumnya
 $nilai = fn($w) => $w ? (new DateTimeImmutable($w))->format('Y-m-d\TH:i') : '';
 $isi   = ['masuk' => $nilai($b['masuk']), 'keluar' => $nilai($b['keluar']), 'catatan' => ''];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -20,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (['masuk', 'keluar'] as $k) {
         $w = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $isi[$k]);
         if ($isi[$k] !== '' && (!$w || $w->format('Y-m-d\TH:i') !== $isi[$k])) $error = "Waktu $k tidak valid.";
-        elseif ($w && ($w > $sekarang || $w < $t || $w >= $t->modify('+2 days'))) $error = "Waktu $k harus di sekitar tanggal praktik dan tidak boleh di masa depan.";
+        elseif ($w && ($w > $sekarang || $w < $palingAwal || $w >= $t->modify('+2 days'))) $error = "Waktu $k harus di sekitar tanggal praktik dan tidak boleh di masa depan.";
         $waktu[$k] = $w ? $w->format('Y-m-d H:i:s') : null;
         if ($isi[$k] === $awal[$k]) $waktu[$k] = $b[$k]; // tidak diubah: detik aslinya dipertahankan
     }
@@ -34,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Tolak jika petugas sempat mengabsen sejak formulir dibuka, supaya catatannya tidak tertimpa.
         if (isian($_POST, 'awal') !== ($lama['masuk'] ?? '') . '|' . ($lama['keluar'] ?? '')) {
             db()->rollback();
-            pindah("koreksi.php?jadwal={$b['id_jadwal']}&tanggal={$b['tanggal']}", 'Absen ini berubah sejak formulir dibuka. Periksa lagi, lalu ulangi koreksinya.', 'gagal');
+            pindah("koreksi.php?jadwal={$b['id_jadwal']}&tanggal={$b['tanggal']}" . ($dariDaftar ? '&dari=belum-keluar' : ''), 'Absen ini berubah sejak formulir dibuka. Periksa lagi, lalu ulangi koreksinya.', 'gagal');
         }
         $kini = $sekarang->format('Y-m-d H:i:s');
         jalankan('INSERT INTO koreksi (id_jadwal, tanggal, masuk_lama, keluar_lama, petugas_masuk_lama, petugas_keluar_lama, masuk_baru, keluar_baru, alasan, id_pengguna, waktu)
@@ -49,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     waktu_koreksi=VALUES(waktu_koreksi), catatan=VALUES(catatan)',
                  [$b['id_jadwal'], $b['tanggal'], $waktu['masuk'], $waktu['keluar'], $admin['id'], $kini, $isi['catatan']]);
         db()->commit();
-        pindah('rekap-harian.php?tanggal=' . $b['tanggal'], "Absensi {$b['nama']} dikoreksi.");
+        pindah($kembali, "Absensi {$b['nama']} dikoreksi.");
     }
     $_SESSION['pesan'] = ['gagal', $error];
 }
@@ -69,7 +72,7 @@ kepala('Koreksi Absensi');
     <label>Keluar <input type="datetime-local" name="keluar" value="<?= h($isi['keluar']) ?>"></label>
     <label>Alasan koreksi <input name="catatan" size="40" maxlength="255" value="<?= h($isi['catatan']) ?>" required></label>
     <button>Simpan koreksi</button>
-    <a class="tombol polos" href="rekap-harian.php?tanggal=<?= $b['tanggal'] ?>">Batal</a>
+    <a class="tombol polos" href="<?= h($kembali) ?>">Batal</a>
   </div>
 </form>
 <h2>Riwayat koreksi</h2>

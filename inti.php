@@ -7,7 +7,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 const BATAS_DIAM        = 43200; // detik tanpa aktivitas sebelum logout otomatis (12 jam, satu sif)
 const MIN_PASSWORD      = 8;
-const BATAS_KELUAR_JAM  = 6;     // praktik kemarin masih bisa diabsen keluar sampai sekian jam setelah jam selesai
+const BATAS_KELUAR_JAM  = 6;     // absen keluar ditutup sekian jam setelah jam selesai; sesudahnya lewat koreksi admin
 const JENIS_IZIN        = ['Cuti', 'Sakit', 'Izin', 'Dinas luar'];
 const NAMA_HARI         = [1 => 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const NAMA_BULAN        = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
@@ -213,7 +213,13 @@ function hitungBaris(array $j, $tgl, array $a, DateTimeImmutable $sekarang, ?arr
     $menit = fn($x) => intdiv((new DateTimeImmutable($x))->getTimestamp(), 60);
     $telat = $masuk ? $menit($masuk) - intdiv($mulai->getTimestamp(), 60) : 0;
 
+    $buka  = $mulai->modify('-' . BUKA_ABSEN . ' minutes');
+    $batas = $selesai->modify('+' . BATAS_KELUAR_JAM . ' hours');
+
     return [
+        'buka' => $buka, 'batas_keluar' => $batas,
+        'boleh_masuk'  => !$masuk && $sekarang >= $buka && $sekarang <= $selesai,
+        'boleh_keluar' => $masuk && !$keluar && $sekarang <= $batas,
         'id_jadwal' => (int)$j['id'], 'id_dokter' => (int)$j['id_dokter'], 'tanggal' => $tgl,
         'nama' => $j['nama'], 'poli' => $j['poli'], 'mulai' => $mulai, 'selesai' => $selesai,
         'masuk' => $masuk, 'keluar' => $keluar, 'status' => $status,
@@ -259,16 +265,25 @@ function totalDokter(array $dokter) {
 }
 
 // Praktik yang bisa diabsen sekarang: semua jadwal hari ini, ditambah praktik kemarin yang
-// belum selesai (lewat tengah malam) atau baru selesai tetapi belum diabsen keluar.
+// belum selesai (lewat tengah malam) atau baru selesai tetapi belum diabsen keluar, dan praktik
+// besok yang absennya sudah dibuka (mulai sesaat setelah tengah malam).
 function daftarAbsen(DateTimeImmutable $sekarang) {
     $hariIni = $sekarang->setTime(0, 0);
     return array_values(array_filter(
-        barisAbsensi($hariIni->modify('-1 day'), $hariIni, $sekarang),
+        barisAbsensi($hariIni->modify('-1 day'), $hariIni->modify('+1 day'), $sekarang),
         fn($b) => $b['tanggal'] === $hariIni->format('Y-m-d')
-            || in_array($b['status'], ['praktik', 'belum'], true)
-            || ($b['status'] === 'izin' && $sekarang <= $b['selesai'])
-            || ($b['status'] === 'lupa' && $sekarang <= $b['selesai']->modify('+' . BATAS_KELUAR_JAM . ' hours'))
+            || $b['boleh_masuk'] || $b['boleh_keluar']
     ));
+}
+
+// Semua praktik yang sudah selesai tetapi belum diabsen keluar, terlama dulu.
+function daftarBelumKeluar(DateTimeImmutable $sekarang) {
+    $hasil = [];
+    foreach (jalankan('SELECT DISTINCT tanggal FROM absensi WHERE masuk IS NOT NULL AND keluar IS NULL ORDER BY tanggal') as $r) {
+        $t = new DateTimeImmutable($r['tanggal']);
+        foreach (barisAbsensi($t, $t, $sekarang) as $b) if ($b['status'] === 'lupa') $hasil[] = $b;
+    }
+    return $hasil;
 }
 
 function absenMasuk($idJadwal, $tanggal, $idPetugas, DateTimeImmutable $sekarang) {
@@ -363,7 +378,7 @@ function kepala($judul) {
       <a href="<?= $url ?>"<?= $url === $ini ? ' class="aktif" aria-current="page"' : '' ?>><?= h($label) ?></a>
     <?php endforeach; ?>
   </nav>
-  <form method="post" action="logout.php" class="akun"><?= inputCsrf() ?><span><?= h($p['nama']) ?></span><button class="polos">Logout</button></form>
+  <form method="post" action="logout.php" class="akun"><?= inputCsrf() ?><a href="akun.php" title="Ganti password"><?= h($p['nama']) ?></a><button class="polos">Logout</button></form>
   <?php endif; ?>
 </header>
 <main>
@@ -373,6 +388,10 @@ function kepala($judul) {
         [$jenis, $teks] = $_SESSION['pesan'];
         unset($_SESSION['pesan']);
         echo '<p class="pesan ' . h($jenis) . '" role="status">' . h($teks) . '</p>';
+    }
+    if ($p && $p['peran'] === 'admin' && $ini !== 'belum-keluar.php') {
+        $n = count(array_filter(daftarBelumKeluar(new DateTimeImmutable()), fn($b) => !$b['boleh_keluar']));
+        if ($n) echo '<p class="pesan ingat tanpa-cetak">' . $n . ' praktik belum diabsen keluar dan perlu dikoreksi. <a href="belum-keluar.php">Lihat daftarnya</a></p>';
     }
     if ($p && $p['peran'] === 'admin' && defined('FOLDER_BACKUP')) {
         $periksa = [peringatanBackup(FOLDER_BACKUP, 'Backup')];

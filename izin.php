@@ -7,7 +7,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     wajibCsrf();
     $aksi = isian($_POST, 'aksi');
     if ($aksi === 'hapus') {
-        jalankan('DELETE FROM izin WHERE id=?', [(int)isian($_POST, 'id')]);
+        $id = (int)isian($_POST, 'id');
+        db()->begin_transaction();
+        jalankan('INSERT INTO izin_dihapus (id, id_dokter, jenis, dari, sampai, keterangan, dibuat_oleh, dibuat_pada, dihapus_oleh, dihapus_pada)
+                  SELECT id, id_dokter, jenis, dari, sampai, keterangan, dibuat_oleh, dibuat_pada, ?, ? FROM izin WHERE id=? FOR UPDATE',
+                 [$admin['id'], date('Y-m-d H:i:s'), $id]);
+        $ada = jalankan('DELETE FROM izin WHERE id=?', [$id]);
+        db()->commit();
+        if (!$ada) pindah('izin.php', 'Data itu sudah dihapus sebelumnya.', 'gagal');
         pindah('izin.php', 'Data izin/libur dihapus. Rekap ikut menyesuaikan.');
     }
     if ($aksi !== 'simpan') tolak(400, 'Permintaan tidak dikenal.');
@@ -39,6 +46,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $dokter = jalankan('SELECT * FROM dokter WHERE aktif=1 ORDER BY nama');
 $daftar = jalankan('SELECT i.*, d.nama, p.nama AS pembuat FROM izin i LEFT JOIN dokter d ON d.id=i.id_dokter JOIN pengguna p ON p.id=i.dibuat_oleh
                     ORDER BY i.dari DESC, i.id DESC LIMIT 200');
+$dihapus = jalankan('SELECT i.*, d.nama, p.nama AS pembuat, x.nama AS penghapus FROM izin_dihapus i LEFT JOIN dokter d ON d.id=i.id_dokter
+                     JOIN pengguna p ON p.id=i.dibuat_oleh JOIN pengguna x ON x.id=i.dihapus_oleh ORDER BY i.dihapus_pada DESC, i.id DESC LIMIT 100');
+$rentang = fn($i) => tanggalIndo(tanggalDari($i['dari'])) . ($i['sampai'] !== $i['dari'] ? ' – ' . tanggalIndo(tanggalDari($i['sampai'])) : '');
 kepala('Izin & Libur');
 ?>
 <form method="post" class="kotak">
@@ -61,7 +71,7 @@ kepala('Izin & Libur');
   <tbody>
   <?php foreach ($daftar as $i): ?>
     <tr>
-      <td><?= tanggalIndo(tanggalDari($i['dari'])) ?><?= $i['sampai'] !== $i['dari'] ? ' – ' . tanggalIndo(tanggalDari($i['sampai'])) : '' ?></td>
+      <td><?= $rentang($i) ?></td>
       <td><b><?= h($i['nama'] ?? 'Semua dokter') ?></b></td>
       <td><span class="st izin"><?= h($i['jenis']) ?></span></td>
       <td><?= h($i['keterangan']) ?></td>
@@ -73,4 +83,16 @@ kepala('Izin & Libur');
   <?php if (!$daftar): ?><tr><td colspan="6" class="kosong">Belum ada izin atau hari libur.</td></tr><?php endif; ?>
   </tbody>
 </table></div>
+<?php if ($dihapus): ?>
+<h2>Riwayat yang dihapus</h2>
+<div class="gulir"><table>
+  <thead><tr><th>Tanggal</th><th>Dokter</th><th>Jenis</th><th>Keterangan</th><th>Dicatat oleh</th><th>Dihapus oleh</th></tr></thead>
+  <tbody>
+  <?php foreach ($dihapus as $i): ?>
+    <tr><td><?= $rentang($i) ?></td><td><?= h($i['nama'] ?? 'Semua dokter') ?></td><td><?= h($i['jenis']) ?></td><td><?= h($i['keterangan']) ?></td><td><?= h($i['pembuat']) ?></td>
+      <td><?= h($i['penghapus']) ?><small><?= tanggalIndo(new DateTimeImmutable($i['dihapus_pada'])) ?>, <?= jam($i['dihapus_pada']) ?></small></td></tr>
+  <?php endforeach; ?>
+  </tbody>
+</table></div>
+<?php endif; ?>
 <?php kaki();

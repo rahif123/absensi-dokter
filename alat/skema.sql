@@ -90,3 +90,20 @@ CREATE TABLE IF NOT EXISTS koreksi (
   FOREIGN KEY (petugas_keluar_lama) REFERENCES pengguna(id),
   FOREIGN KEY (id_pengguna) REFERENCES pengguna(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Salinan izin/libur yang dihapus, beserta siapa dan kapan menghapusnya.
+CREATE TABLE IF NOT EXISTS izin_dihapus (
+  id INT UNSIGNED PRIMARY KEY COMMENT 'id asli di tabel izin',
+  id_dokter INT UNSIGNED NULL,
+  jenis VARCHAR(20) NOT NULL,
+  dari DATE NOT NULL,
+  sampai DATE NOT NULL,
+  keterangan VARCHAR(255) NOT NULL,
+  dibuat_oleh INT UNSIGNED NOT NULL,
+  dibuat_pada DATETIME NOT NULL,
+  dihapus_oleh INT UNSIGNED NOT NULL,
+  dihapus_pada DATETIME NOT NULL,
+  FOREIGN KEY (id_dokter) REFERENCES dokter(id),
+  FOREIGN KEY (dibuat_oleh) REFERENCES pengguna(id),
+  FOREIGN KEY (dihapus_oleh) REFERENCES pengguna(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

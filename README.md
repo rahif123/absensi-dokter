@@ -15,6 +15,8 @@ Saat memperbarui versi, jalankan lagi langkah 2 dengan username admin yang sudah
 - **Export Excel**: ada di Rekap Harian, Mingguan, dan Bulanan. Rekap mingguan dan bulanan berisi lembar Ringkasan dan Rincian.
 - **Riwayat koreksi**: setiap koreksi tersimpan dengan jam sebelum dan sesudahnya, terlihat di halaman Koreksi.
 - **Petugas**: menekan Absen masuk dan Absen keluar di Absen Hari Ini, serta melihat rekap.
+- **Ganti password**: klik nama sendiri di kanan atas. Admin tetap bisa mereset password orang lain di Pengguna.
+- **Belum absen keluar**: admin melihat pengingat di atas halaman jika ada praktik yang perlu dikoreksi.
 
 ## Backup
 - Pasang sekali: `powershell -ExecutionPolicy Bypass -File alat\pasang-backup.ps1`. Setelah itu backup berjalan tiap jam selama pengguna Windows itu login dan MySQL menyala.
@@ -26,6 +28,7 @@ Saat memperbarui versi, jalankan lagi langkah 2 dengan username admin yang sudah
 
 ## Aturan perhitungan
 - Waktu absen memakai jam server.
+- Absen masuk dibuka `BUKA_ABSEN` menit sebelum jam mulai sampai jam selesai. Absen keluar ditutup 6 jam setelah jam selesai. Di luar itu, admin mencatatnya lewat Koreksi.
 - Terlambat: masuk lebih dari `TOLERANSI_TERLAMBAT` menit setelah jam mulai.
 - Tidak hadir: jam praktik sudah selesai tanpa absen masuk, dan tidak ada izin atau libur di tanggal itu.
 - Minggu rekap: Senin sampai Minggu. Praktik lewat tengah malam dihitung di tanggal mulainya.

@@ -8,6 +8,7 @@ const DB_NAMA     = 'absensi_dokter';
 
 const NAMA_RS             = 'Nama Rumah Sakit';
 const TOLERANSI_TERLAMBAT = 15; // menit setelah jam mulai sebelum dihitung terlambat
+const BUKA_ABSEN          = 30; // menit sebelum jam mulai, tombol Absen masuk mulai bisa diklik
 
 const FOLDER_MYSQL        = 'C:/xampp/mysql/bin';           // tempat mysqldump dan mysql
 const FOLDER_BACKUP       = 'C:/backup-absensi-dokter';     // jangan di dalam folder web
