@@ -5,7 +5,6 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 if (!defined('BATAS_DIAM')) define('BATAS_DIAM', 43200);
 const MIN_PASSWORD      = 8;
 const BATAS_KELUAR_JAM  = 6;     // absen keluar ditutup sekian jam setelah jam selesai; sesudahnya lewat koreksi admin
-const JENIS_IZIN        = ['Cuti', 'Sakit', 'Izin', 'Dinas luar'];
 const NAMA_HARI         = [1 => 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const NAMA_BULAN        = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
                            'Agustus', 'September', 'Oktober', 'November', 'Desember'];

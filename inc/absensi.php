@@ -8,8 +8,7 @@ const LABEL_STATUS = [
     'absen' => 'Tidak hadir',
 ];
 
-// Dokter yang tetap diabsen masuk saat izin atau libur dihitung hadir seperti biasa.
-function hitungBaris(array $j, $tgl, array $a, DateTimeImmutable $sekarang, ?array $izin = null)
+function hitungBaris(array $j, $tgl, array $a, DateTimeImmutable $sekarang)
 {
     $mulai   = new DateTimeImmutable("$tgl {$j['jam_mulai']}");
     $selesai = new DateTimeImmutable("$tgl {$j['jam_selesai']}");
@@ -19,7 +18,6 @@ function hitungBaris(array $j, $tgl, array $a, DateTimeImmutable $sekarang, ?arr
 
     if ($masuk && $keluar)         $status = 'selesai';
     elseif ($masuk)                $status = $sekarang <= $selesai ? 'praktik' : 'lupa';
-    elseif ($izin)                 $status = 'izin';
     elseif ($sekarang < $mulai)    $status = 'akan';
     elseif ($sekarang <= $selesai) $status = 'belum';
     else                           $status = 'absen';
@@ -34,7 +32,7 @@ function hitungBaris(array $j, $tgl, array $a, DateTimeImmutable $sekarang, ?arr
     return [
         'buka' => $buka,
         'batas_keluar' => $batas,
-        'boleh_masuk'  => !$masuk && !izinPribadi($izin) && $sekarang >= $buka && $sekarang <= $selesai,
+        'boleh_masuk'  => !$masuk && $sekarang >= $buka && $sekarang <= $selesai,
         'boleh_keluar' => $masuk && !$keluar && new DateTimeImmutable($masuk) <= $sekarang && $sekarang <= $batas,
         'id_jadwal' => (int)$j['id'],
         'id_dokter' => (int)$j['id_dokter'],
@@ -46,8 +44,7 @@ function hitungBaris(array $j, $tgl, array $a, DateTimeImmutable $sekarang, ?arr
         'masuk' => $masuk,
         'keluar' => $keluar,
         'status' => $status,
-        'label' => $status === 'izin' ? $izin['jenis'] : LABEL_STATUS[$status],
-        'ket_izin' => $status === 'izin' ? $izin['keterangan'] : '',
+        'label' => LABEL_STATUS[$status],
         'telat' => $telat > TOLERANSI_TERLAMBAT ? $telat : 0,
         'lama' => $masuk && $keluar ? $menit($keluar) - $menit($masuk) : null,
         'nama_masuk' => $a['nama_masuk'] ?? null,
@@ -105,10 +102,9 @@ function kunciPraktik($b, $sekarang)
     }
     $j['nama'] = $d['nama'];
     $a = satuBaris('SELECT * FROM absensi WHERE id_jadwal=? AND tanggal=? FOR UPDATE', [$j['id'], $tgl]);
-    $izin = satuBaris('SELECT * FROM izin WHERE id_dokter=? AND ? BETWEEN dari AND sampai', [$d['id'], $tgl]);
-    $baru = hitungBaris($j, $tgl, $a ?? [], $sekarang, $izin);
+    $baru = hitungBaris($j, $tgl, $a ?? [], $sekarang);
     if (versiPraktik($baru) !== versiPraktik($b)) throw new DomainException('Data praktik berubah. Periksa kembali.');
-    return [$baru, $a, $izin];
+    return [$baru, $a];
 }
 
 function versiPraktik($b)

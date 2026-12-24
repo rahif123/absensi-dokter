@@ -23,12 +23,6 @@ function pesanForm(form, teks) {
 function aturForm(form) {
   const bidang = form.elements;
   const perbarui = () => {
-    if (bidang.untuk) {
-      const libur = bidang.untuk.value === 'semua';
-      bidang.jenis.closest('label').hidden = libur;
-      bidang.jenis.disabled = libur;
-      bidang.sampai.min = bidang.dari.value;
-    }
     if (bidang.jam_mulai) {
       const mulai = bidang.jam_mulai.value;
       const akhir = bidang.jam_selesai.value;
@@ -228,8 +222,7 @@ function pasangPencarian(tabel) {
     });
     kosong.hidden = n !== 0;
     hapus.hidden = !cari.value && !status.value;
-    hitung.textContent = n + ' dari ' + daftar.length + ' baris' +
-      (cari.value && location.pathname.includes('rekap-') ? ' · Total, cetak, dan ekspor tetap untuk seluruh periode' : '');
+    hitung.textContent = n + ' dari ' + daftar.length + ' baris';
   };
   hapus.onclick = () => { cari.value = ''; status.value = ''; saring(); cari.focus(); };
   status.addEventListener('change', saring);
@@ -240,7 +233,7 @@ function pasangPencarian(tabel) {
   }
   saring();
 }
-document.querySelectorAll('.gulir table').forEach(t => {
+document.querySelectorAll('.gulir table:not([data-rekap])').forEach(t => {
   if (t.tHead && t.tBodies.length) pasangPencarian(t);
 });
 

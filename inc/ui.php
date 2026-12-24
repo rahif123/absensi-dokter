@@ -2,14 +2,13 @@
 function tandaStatus(array $b) {
     $s = '<span class="st ' . $b['status'] . '">' . h($b['label']) . '</span>';
     if ($b['telat']) $s .= ' <span class="st telat">Terlambat ' . $b['telat'] . ' mnt</span>';
-    if ($b['ket_izin'] !== '') $s .= '<small>' . h($b['ket_izin']) . '</small>';
     return $s;
 }
 
 function kepala($judul) {
     $p = penggunaAktif();
-    $menu = ['index.php' => 'Absen Hari Ini', 'rekap-harian.php' => 'Rekap Harian', 'rekap-mingguan.php' => 'Rekap Mingguan', 'rekap-bulanan.php' => 'Rekap Bulanan'];
-    if ($p && $p['peran'] === 'admin') $menu += ['izin.php' => 'Izin & Libur', 'jadwal.php' => 'Jadwal', 'dokter.php' => 'Dokter', 'pengguna.php' => 'Pengguna'];
+    $menu = ['index.php' => 'Absen Hari Ini', 'rekap.php' => 'Rekap'];
+    if ($p && $p['peran'] === 'admin') $menu += ['jadwal.php' => 'Jadwal', 'dokter.php' => 'Dokter', 'pengguna.php' => 'Pengguna'];
     $ini = basename($_SERVER['SCRIPT_NAME']);
     ?>
 <!DOCTYPE html>
@@ -18,7 +17,8 @@ function kepala($judul) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= h($judul) ?> - Absensi Dokter</title>
-  <link rel="stylesheet" href="aset/gaya.css?v=2">
+  <link rel="stylesheet" href="aset/gaya.css?v=3">
+  <?php if ($ini === 'rekap.php'): ?><link rel="stylesheet" href="aset/rekap.css"><?php endif; ?>
 </head>
 <body>
 <header>
@@ -104,7 +104,7 @@ function kaki() {
         </div>
       </form>
     </dialog>
-    <script src="aset/aplikasi.js?v=2"></script>
+    <script src="aset/aplikasi.js?v=3"></script>
     </body>
     </html>
     <?php

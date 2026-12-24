@@ -1,0 +1,48 @@
+.alat-rekap,.geser-rekap,.pilih-rekap,.tab-rekap { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.alat-rekap { justify-content:space-between; margin-bottom:16px }
+.tab-rekap { background:#e5eeea; padding:4px; border-radius:11px; gap:2px }
+.tab-rekap a { text-decoration:none; font-weight:600; padding:8px 16px; border-radius:8px; color:#37554a }
+.tab-rekap a:hover { background:#ffffff99 }
+.tab-rekap a[aria-current] { background:var(--green); color:white }
+.filter-rekap { background:white; border:1px solid var(--line); padding:16px; border-radius:12px; margin-bottom:23px }
+.geser-rekap,.pilih-rekap { align-items:flex-end }
+.geser-rekap { padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:14px }
+.geser-rekap a[aria-label] { font-size:24px; padding:0 14px; line-height:1 }
+.filter-rekap label { min-width:0 }
+.pilih-rekap label { flex:1 1 155px }
+.filter-rekap input,.filter-rekap select { width:100%; color:var(--text); font-weight:400; font-size:.95rem; height:42px }
+.filter-rekap .tombol,.filter-rekap button { height:42px }
+.hasil-rekap h2 { margin:8px 0; font-size:1.18rem }
+.angka-rekap { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:14px 0 }
+.angka-rekap div { padding:14px 18px; background:white; border:1px solid var(--line); border-radius:12px }
+.angka-rekap dt { font-weight:600; font-size:.87rem }
+.angka-rekap dd { font-size:1.8rem; font-weight:700; font-variant-numeric:tabular-nums }
+.angka-rekap .hadir { color:var(--green-dark); background:var(--green-soft) }
+.angka-rekap .tepat { color:var(--blue); background:var(--blue-soft) }
+.angka-rekap .telat { color:var(--amber); background:var(--amber-soft) }
+.angka-rekap .absen { color:var(--red); background:var(--red-soft) }
+.hasil-rekap .gulir { margin-top:12px }
+.nama-dokter { font-weight:700; text-underline-offset:3px }
+@media screen and (max-width:700px) {
+ .tab-rekap { width:100%; flex-wrap:nowrap }
+ .tab-rekap a { flex:1; padding:9px 0; font-size:clamp(11px,3.2vw,14px); text-align:center }
+ .alat-rekap .aksi { margin-left:auto }
+ .angka-rekap { grid-template-columns:repeat(6,1fr); gap:6px }
+ .angka-rekap div { grid-column:span 2; padding:9px }
+ .angka-rekap div:nth-child(-n+2) { grid-column:span 3 }
+ .angka-rekap dt { font-size:.76rem }
+ .angka-rekap dd { font-size:1.35rem }
+ .geser-rekap label { flex:1 1 125px }
+ .geser-rekap label:has(input[name=dari]),.geser-rekap label:has(input[name=sampai]) { order:-1; flex-basis:45% }
+ .pilih-rekap label { flex-basis:100% }
+ .filter-rekap { padding:12px }
+ .hasil-rekap table { min-width:760px }
+ .hasil-rekap table td:first-child,.hasil-rekap table th:first-child { position:sticky; left:0; background:white; max-width:120px; overflow-wrap:anywhere }
+}
+@media print {
+ @page { size:A4 landscape }
+ .angka-rekap div { padding:5px }
+ .angka-rekap dd { font-size:14px }
+ .hasil-rekap .rapat { font-size:9px }
+ .hasil-rekap .rapat td,.hasil-rekap .rapat th { padding:4px; font-size:inherit }
+}

@@ -11,7 +11,15 @@ foreach (barisAbsensi($t, $t, $sekarang) as $x) {
 if (!$b) tolak(404, 'Jadwal tidak ditemukan.');
 
 $dariDaftar = isian($_GET, 'dari') === 'belum-keluar';
-$kembali = $dariDaftar ? 'belum-keluar.php' : 'rekap-harian.php?tanggal=' . $b['tanggal'];
+$kembali = $dariDaftar ? 'belum-keluar.php' : urlRekap(['tanggal'=>$b['tanggal']]);
+if (!$dariDaftar && is_array($_GET['rekap'] ?? null)) {
+    try {
+        [$periodeAsal, $filterAsal] = parameterRekap($_GET['rekap']);
+        $kembali = urlRekap($periodeAsal + $filterAsal);
+    } catch (InvalidArgumentException $e) {
+        // Gunakan tanggal praktik bila parameter asal rusak.
+    }
+}
 $nilai = fn($w) => $w ? (new DateTimeImmutable($w))->format('Y-m-d\TH:i') : '';
 $isi   = ['masuk' => $nilai($b['masuk']), 'keluar' => $nilai($b['keluar']), 'catatan' => ''];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

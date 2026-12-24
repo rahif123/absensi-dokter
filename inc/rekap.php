@@ -4,7 +4,7 @@ function barisAbsensi(DateTimeImmutable $dari, DateTimeImmutable $sampai, DateTi
     return transaksi(fn() => iterator_to_array(iterasiAbsensi($dari, $sampai, $sekarang), false));
 }
 
-// Panggil dalam satu transaksi agar jadwal, kehadiran dan izin dibaca dari snapshot yang sama.
+// Panggil dalam satu transaksi agar jadwal dan kehadiran dibaca dari snapshot yang sama.
 function iterasiAbsensi(DateTimeImmutable $dari, DateTimeImmutable $sampai, DateTimeImmutable $sekarang): Generator {
     $rentang = [$dari->format('Y-m-d'), $sampai->format('Y-m-d')];
     $jadwal = jalankan('SELECT j.*, d.nama FROM jadwal j JOIN dokter d ON d.id=j.id_dokter
@@ -18,22 +18,11 @@ function iterasiAbsensi(DateTimeImmutable $dari, DateTimeImmutable $sampai, Date
                        WHERE a.tanggal BETWEEN ? AND ?', $rentang) as $a) {
         $absen[$a['id_jadwal'] . '|' . $a['tanggal']] = $a;
     }
-    // Izin dokter diurutkan lebih dulu, sehingga didahulukan daripada libur umum.
-    $izin = jalankan('SELECT * FROM izin WHERE sampai >= ? AND dari <= ? ORDER BY id_dokter IS NULL, id', $rentang);
-
-
     for ($t = $dari; $t <= $sampai; $t = $t->modify('+1 day')) {
         $tgl = $t->format('Y-m-d');
         foreach ($jadwal as $j) {
             if (!berlaku($j, $t)) continue;
-            $cocok = null;
-            foreach ($izin as $i) {
-                if ($i['dari'] <= $tgl && $i['sampai'] >= $tgl && ($i['id_dokter'] === null || $i['id_dokter'] == $j['id_dokter'])) {
-                    $cocok = $i;
-                    break;
-                }
-            }
-            yield hitungBaris($j, $tgl, $absen[$j['id'] . '|' . $tgl] ?? [], $sekarang, $cocok);
+            yield hitungBaris($j, $tgl, $absen[$j['id'] . '|' . $tgl] ?? [], $sekarang);
         }
     }
 }
@@ -43,8 +32,8 @@ function ringkasDokter(iterable $baris, bool $simpanHari = true) {
     $dokter = [];
     foreach ($baris as $b) {
         $d = &$dokter[$b['id_dokter']];
-        $d ??= ['nama' => $b['nama'], 'hari' => [], 'jadwal' => 0, 'hadir' => 0, 'telat' => 0, 'menit_telat' => 0, 'izin' => 0,
-                'per_izin' => array_fill_keys([...JENIS_IZIN, 'Libur'], 0), 'absen' => 0, 'lupa' => 0, 'menit' => 0];
+        $d ??= ['id_dokter' => $b['id_dokter'], 'nama' => $b['nama'], 'hari' => [], 'jadwal' => 0, 'hadir' => 0, 'telat' => 0, 'menit_telat' => 0, 'tepat' => 0,
+                'absen' => 0, 'lupa' => 0, 'menit' => 0];
         if ($simpanHari) $d['hari'][$b['tanggal']][] = $b;
         $d['jadwal']++;
         $d['hadir']       += $b['masuk'] ? 1 : 0;
@@ -53,10 +42,7 @@ function ringkasDokter(iterable $baris, bool $simpanHari = true) {
         $d['absen']       += $b['status'] === 'absen' ? 1 : 0;
         $d['lupa']        += $b['status'] === 'lupa' ? 1 : 0;
         $d['menit']       += $b['lama'] ?? 0;
-        if ($b['status'] === 'izin') {
-            $d['izin']++;
-            $d['per_izin'][$b['label']] = ($d['per_izin'][$b['label']] ?? 0) + 1;
-        }
+        $d['tepat'] += statusMasuk($b) === 'tepat' ? 1 : 0;
         unset($d);
     }
     usort($dokter, fn($a, $b) => strcasecmp($a['nama'], $b['nama']));
@@ -64,8 +50,91 @@ function ringkasDokter(iterable $baris, bool $simpanHari = true) {
 }
 
 function totalDokter(array $dokter) {
-    $total = ['nama' => 'Total', 'per_izin' => []];
-    foreach (['jadwal', 'hadir', 'telat', 'menit_telat', 'izin', 'absen', 'lupa', 'menit'] as $k) $total[$k] = array_sum(array_column($dokter, $k));
-    foreach ([...JENIS_IZIN, 'Libur'] as $x) $total['per_izin'][$x] = array_sum(array_column(array_column($dokter, 'per_izin'), $x));
+    $total = ['nama' => 'Total'];
+    foreach (['jadwal', 'hadir', 'telat', 'menit_telat', 'tepat', 'absen', 'lupa', 'menit'] as $k) $total[$k] = array_sum(array_column($dokter, $k));
     return $total;
+}
+
+const TAB_REKAP = ['harian','mingguan','bulanan','rentang'];
+
+function statusRekap() {
+    return ['hadir'=>'Hadir', 'tepat'=>'Tepat waktu', 'telat'=>'Terlambat',
+            'akan'=>'Belum waktunya', 'belum'=>'Belum masuk', 'absen'=>'Tidak hadir'];
+}
+
+function statusMasuk($b) {
+    return $b['masuk'] ? ($b['telat'] > 0 ? 'telat' : 'tepat') : $b['status'];
+}
+
+function tandaMasuk($b) {
+    $status = statusMasuk($b);
+    $kelas = $status === 'tepat' ? 'selesai' : $status;
+    $menit = $status === 'telat' ? ' '.$b['telat'].' mnt' : '';
+    return '<span class="st '.h($kelas).'">'.h(statusRekap()[$status].$menit).'</span>';
+}
+
+function tanggalRekap($nilai) {
+    $t = tanggalDari($nilai);
+    if ($t->format('Y-m-d') !== $nilai) throw new InvalidArgumentException('Tanggal tidak valid.');
+    return $t;
+}
+
+function parameterRekap(array $input) {
+    $get = fn($k) => isian($input, $k);
+    $jenis = $get('jenis') ?: 'harian';
+    if (!in_array($jenis, TAB_REKAP, true)) throw new InvalidArgumentException('Periode tidak dikenal.');
+    $hari = date('Y-m-d');
+    $p = ['jenis'=>$jenis];
+    if ($jenis === 'rentang') {
+        $dari = tanggalRekap($get('dari') ?: $hari);
+        $sampai = tanggalRekap($get('sampai') ?: $dari->format('Y-m-d'));
+        if ($dari > $sampai || $dari->diff($sampai)->days >= 366) {
+            throw new InvalidArgumentException('Tanggal akhir harus sama atau setelah tanggal awal. Maksimal 366 hari.');
+        }
+        $p += ['dari'=>$dari->format('Y-m-d'), 'sampai'=>$sampai->format('Y-m-d')];
+    } elseif ($jenis === 'bulanan') {
+        $p['bulan'] = $get('bulan') ?: date('Y-m');
+        $dari = tanggalRekap($p['bulan'].'-01');
+        $sampai = $dari->modify('last day of this month');
+    } else {
+        $p['tanggal'] = $get('tanggal') ?: $hari;
+        $dari = $sampai = tanggalRekap($p['tanggal']);
+        if ($jenis === 'mingguan') [$dari,$sampai] = rentangMinggu($dari);
+    }
+    $periode = match ($jenis) {
+        'harian' => NAMA_HARI[(int)$dari->format('N')].', '.tanggalIndo($dari),
+        'bulanan' => NAMA_BULAN[(int)$dari->format('n')].' '.$dari->format('Y'),
+        default => tanggalIndo($dari).' – '.tanggalIndo($sampai),
+    };
+    $filter = ['dokter'=>$get('dokter'), 'poli'=>$get('poli'), 'status'=>$get('status'), 'detail'=>$get('detail')];
+    if (($filter['status'] !== '' && !isset(statusRekap()[$filter['status']]))
+        || ($filter['detail'] !== '' && !preg_match('/^[1-9][0-9]{0,9}$/D', $filter['detail']))
+        || mb_strlen($filter['dokter']) > 100 || mb_strlen($filter['poli']) > 100) {
+        throw new InvalidArgumentException('Filter rekap tidak valid.');
+    }
+    return [$p, $filter, $dari, $sampai, $periode];
+}
+
+function urlRekap(array $parameter, $halaman = 'rekap.php') {
+    return $halaman.'?'.http_build_query(array_filter($parameter, fn($v) => $v !== '' && $v !== null));
+}
+
+function cocokRekap(array $b, array $filter): bool {
+    if ($filter['detail'] !== '' && (string)$b['id_dokter'] !== $filter['detail']) return false;
+    if ($filter['dokter'] !== '' && mb_stripos($b['nama'], $filter['dokter']) === false) return false;
+    if ($filter['poli'] !== '' && $filter['poli'] !== $b['poli']) return false;
+    return match ($filter['status']) {
+        '' => true,
+        'hadir' => !empty($b['masuk']),
+        default => statusMasuk($b) === $filter['status'],
+    };
+}
+
+// Dipakai tampilan dan Excel dalam transaksi pemanggil.
+function dataRekap($dari, $sampai, $sekarang, $filter): Generator {
+    for ($t = $dari; $t <= $sampai; $t = $t->modify('+7 days')) {
+        foreach (iterasiAbsensi($t, min($t->modify('+6 days'), $sampai), $sekarang) as $b) {
+            if (cocokRekap($b, $filter)) yield $b;
+        }
+    }
 }

@@ -2,11 +2,9 @@
 if (PHP_SAPI !== 'cli') exit;
 $hari = '2024-02-29';
 $j = ['id'=>1, 'id_dokter'=>1, 'poli'=>'A', 'nama'=>'Tes', 'jam_mulai'=>'22:00', 'jam_selesai'=>'02:00'];
-$hitung = fn($w, $a=[], $izin=null) => hitungBaris($j, $hari, $a, new DateTimeImmutable($w), $izin);
+$hitung = fn($w, $a=[]) => hitungBaris($j, $hari, $a, new DateTimeImmutable($w));
 $masuk = ['masuk'=>"$hari 22:16:00"];
 $akhir = $masuk + ['keluar'=>'2024-03-01 02:00:00'];
-$cuti = ['jenis'=>'Cuti','id_dokter'=>1,'keterangan'=>''];
-$libur = ['jenis'=>'Libur','id_dokter'=>null,'keterangan'=>''];
 $malam = "$hari 22:00";
 $pagi = '2024-03-01 08:00:00';
 cek(!$hitung("$hari 21:29")['boleh_masuk'], 'terlalu awal');
@@ -14,9 +12,6 @@ cek($hitung("$hari 21:30")['boleh_masuk'], 'batas buka');
 cek($hitung($malam)['status']==='belum', 'awal');
 cek($hitung("$hari 20:00")['status']==='akan', 'akan');
 cek($hitung($pagi)['status']==='absen', 'absen');
-cek($hitung($malam, [], $libur)['boleh_masuk'], 'libur');
-cek(!$hitung($malam, [], $cuti)['boleh_masuk'], 'cuti');
-cek($hitung($pagi, $akhir, $libur)['status']==='selesai', 'hadir libur');
 cek($hitung($pagi, $masuk)['status']==='lupa', 'lupa');
 cek($hitung($pagi, $masuk)['boleh_keluar'], 'batas keluar');
 cek(!$hitung('2024-03-01 08:00:01', $masuk)['boleh_keluar'], 'lewat');
@@ -35,8 +30,8 @@ foreach ([[null,$pagi],[$pagi,$pagi],[$pagi,$malam],[null,null]] as [$in,$out]) 
 }
 cek(validasiKoreksi($kosong,$akhir,'cek')===null,'koreksi malam');
 cek(validasiKoreksi($kosong,$akhir,'')!==null,'alasan');
-$ringkas=totalDokter(ringkasDokter([$kosong,$hitung($pagi,$akhir),$hitung($pagi,[],$cuti)]));
-foreach (['menit'=>224,'telat'=>1,'izin'=>1,'jadwal'=>3,'absen'=>1,'hadir'=>1] as $k=>$v) cek($ringkas[$k]===$v,$k);
+$ringkas=totalDokter(ringkasDokter([$kosong,$hitung($pagi,$akhir),$hitung($pagi,['masuk'=>"$hari 22:15:00"])]));
+foreach (['menit'=>224,'telat'=>1,'tepat'=>1,'jadwal'=>3,'absen'=>1,'hadir'=>2] as $k=>$v) cek($ringkas[$k]===$v,$k);
 cek(rentangBulan('2024-02')[1]->format('d')==='29','kabisat');
 cek(rentangMinggu(tanggalDari('2023-01-01'))[0]->format('Y-m-d')==='2022-12-26','tahun');
 $a=$j+['hari'=>7,'berlaku_dari'=>'2024-01-01','berlaku_sampai'=>null];

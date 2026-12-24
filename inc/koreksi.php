@@ -31,9 +31,8 @@ function validasiKoreksi($b, $waktu, $alasan) {
 
 function simpanKoreksi($b, $waktu, $isi, $admin, $sekarang, $awal) {
     transaksi(function () use ($b, $waktu, $isi, $admin, $sekarang, $awal) {
-        [$praktik, $lama, $izin] = kunciPraktik($b, $sekarang);
+        [$praktik, $lama] = kunciPraktik($b, $sekarang);
         if ($awal !== versiPraktik($praktik)) throw new DomainException('Data berubah sejak formulir dibuka. Muat ulang halaman.');
-        if ($waktu['masuk'] && izinPribadi($izin)) throw new DomainException('Selesaikan izin pribadi dahulu sebelum mencatat kehadiran.');
         if ($pesan = validasiKoreksi($praktik, $waktu, $isi['catatan'])) throw new DomainException($pesan);
         $kini = $sekarang->format('Y-m-d H:i:s');
         jalankan('INSERT INTO koreksi (id_jadwal, tanggal, masuk_lama, keluar_lama, petugas_masuk_lama, petugas_keluar_lama, masuk_baru, keluar_baru, alasan, id_pengguna, waktu)

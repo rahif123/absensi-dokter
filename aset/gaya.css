@@ -40,7 +40,6 @@ tfoot td { font-weight: 700; background: var(--green-soft); }
 .st { display: inline-block; font-size: .78rem; font-weight: 700; padding: 3px 9px; white-space: nowrap; background: #E9EDEB; color: #46524D; }
 .st.praktik { background: var(--green); color: #fff; }
 .st.selesai { background: var(--green-soft); color: var(--green-dark); }
-.st.izin { background: var(--blue-soft); color: var(--blue); }
 .st.belum, .st.lupa, .st.telat { background: var(--amber-soft); color: var(--amber); }
 .st.absen { background: var(--red-soft); color: var(--red); }
 

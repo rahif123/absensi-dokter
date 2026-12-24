@@ -11,6 +11,5 @@ require_once __DIR__ . '/inc/backup.php';
 require_once __DIR__ . '/inc/ui.php';
 require_once __DIR__ . '/inc/absensi.php';
 require_once __DIR__ . '/inc/jadwal.php';
-require_once __DIR__ . '/inc/izin.php';
 require_once __DIR__ . '/inc/koreksi.php';
 require_once __DIR__ . '/inc/rekap-ui.php';

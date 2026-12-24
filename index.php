@@ -57,7 +57,7 @@ kepala('Absen Hari Ini');
           <input type="hidden" name="id_jadwal" value="<?= $b['id_jadwal'] ?>">
           <input type="hidden" name="tanggal" value="<?= $b['tanggal'] ?>">
           <button name="aksi" value="<?= $aksi ?>" class="<?= $aksi === 'keluar' ? 'keluar' : '' ?>" data-tanya="<?= h("Absen $aksi {$b['nama']} ({$b['poli']}) sekarang?") ?>"<?= $boleh ? '' : ' disabled' ?>>Absen <?= $aksi ?></button>
-          <?php if (!$boleh): ?><small><?= $b['status'] === 'izin' ? 'Periksa izin dokter' : ($sekarang < $b['buka'] ? 'Dibuka ' . $b['buka']->format('H:i') : 'Ditutup, hubungi admin') ?></small><?php endif; ?>
+          <?php if (!$boleh): ?><small><?= ($sekarang < $b['buka'] ? 'Dibuka ' . $b['buka']->format('H:i') : 'Ditutup, hubungi admin') ?></small><?php endif; ?>
         </form>
         <?php endif; ?>
       </td>

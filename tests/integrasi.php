@@ -64,14 +64,8 @@ cek(ditolak(fn()=>simpanJadwal($id,null,[$hari%7+1,$hari],'B','01:00','03:00')),
 cek(count(jalankan('SELECT id FROM jadwal WHERE id_dokter=?',[$id]))===1,'semua hari dibatalkan');
 $ambil=fn()=>array_values(array_filter(barisAbsensi($t,$t,$sekarang),fn($r)=>$r['id_dokter']==$id))[0];
 $b=$ambil();
-simpanIzin($id,'Cuti',$tgl,$tgl,'',$admin['id']);
-cek(!catatAbsen($b,'masuk',$admin['id'],$sekarang),'blokir izin');
-cek(ditolak(fn()=>simpanIzin($id,'Izin',$tgl,$tgl,'',$admin['id'])),'izin ganda');
-$izin=satuBaris('SELECT id FROM izin WHERE id_dokter=?',[$id]);
-cek(hapusIzin($izin['id'],$admin)===1,'arsip izin');
 ujiParalel($id, $admin['id'], 'masuk', $tgl, $sekarang);
 cek(ditolak(fn()=>catatAbsen($b,'masuk',$admin['id'],$sekarang)),'masuk ganda');
-cek(ditolak(fn()=>simpanIzin($id,'Sakit',$tgl,$tgl,'',$admin['id'])),'sudah hadir');
 simpanJadwal($id,$b['id_jadwal'],[$hari],'B','00:15','02:00');
 $aktif=$ambil();
 cek($aktif['poli']==='A','riwayat dini');

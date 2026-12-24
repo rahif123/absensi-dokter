@@ -18,7 +18,6 @@ Saat memasang virtual host, verifikasi akses HTTP ke .git, alat, conf, inc dan t
 
 ## Pemakaian
 - **Admin**: isi menu Dokter, lalu Jadwal, lalu buat akun petugas di Pengguna. Salah absen diperbaiki lewat Rekap Harian > Koreksi, dan alasannya wajib diisi.
-- **Izin, cuti, dan libur** (admin): isi di menu Izin & Libur. Libur berlaku untuk semua dokter; dokter yang tetap praktik, misalnya IGD, tetap bisa diabsen dan dihitung hadir.
 - **Export Excel**: ada di Rekap Harian, Mingguan, dan Bulanan. Rekap mingguan dan bulanan berisi lembar Ringkasan dan Rincian.
 - **Riwayat koreksi**: setiap koreksi tersimpan dengan jam sebelum dan sesudahnya, terlihat di halaman Koreksi.
 - **Petugas**: menekan Absen masuk dan Absen keluar di Absen Hari Ini, serta melihat dan mengekspor rekap termasuk rincian koreksi.
@@ -38,10 +37,9 @@ Saat memasang virtual host, verifikasi akses HTTP ke .git, alat, conf, inc dan t
 - Waktu absen memakai jam server.
 - Absen masuk dibuka `BUKA_ABSEN` menit sebelum jam mulai sampai jam selesai. Absen keluar ditutup 6 jam setelah jam selesai. Di luar itu, admin mencatatnya lewat Koreksi.
 - Terlambat: masuk lebih dari `TOLERANSI_TERLAMBAT` menit setelah jam mulai.
-- Tidak hadir: jam praktik sudah selesai tanpa absen masuk, dan tidak ada izin atau libur di tanggal itu.
+- Tidak hadir: jam praktik sudah selesai tanpa absen masuk. Aturan ini berlaku juga untuk jadwal lama. Arsip izin tidak lagi mengubah rekap atau memblokir absen masuk.
 - Minggu rekap: Senin sampai Minggu. Praktik lewat tengah malam dihitung di tanggal mulainya.
 - Jadwal yang diubah tidak mengubah rekap lama. Perubahan berlaku setelah tanggal praktik terakhir yang sudah tercatat, termasuk absen dini untuk besok.
-- Izin pribadi termasuk dinas luar memblokir masuk. Selesaikan konflik melalui koreksi atau penghapusan izin yang tercatat. Libur umum tetap memperbolehkan praktik.
 - Jadwal dokter tidak boleh bertabrakan, termasuk di pergantian hari dan minggu. Jadwal berurutan boleh berbagi batas.
 
 ## Pengujian
@@ -50,6 +48,6 @@ Dari root repo jalankan `php tests/run.php` tanpa database dan `php -d memory_li
 
 - Gunakan tombol tambah di kanan atas. Untuk dokter dan jadwal, pilih **Simpan & Tambah Lagi** agar formulir kosong langsung terbuka setelah data tersimpan.
 - Formulir bisa ditutup dengan Batal, tombol silang, atau Escape. Jika validasi ditolak, perbaiki isian dalam dialog yang sama. Koreksi tetap memiliki halaman riwayat sendiri.
-- Pencarian menyaring baris yang dimuat di layar. Daftar izin memuat 200 entri terbaru dan riwayat penghapusan memuat 100 entri terbaru. Filter status tersedia untuk dokter dan pengguna.
-- Total rekap, cetak dan Excel selalu mencakup seluruh periode. Pencarian hanya memengaruhi tampilan layar.
+- Pencarian menyaring baris yang dimuat di layar. Filter status tersedia untuk dokter dan pengguna.
+- Di menu Rekap, pilih Harian, Mingguan, Bulanan atau Rentang (maksimal 366 hari). Pilih Terapkan agar periode dan filter dokter, poliklinik serta status berlaku pada tabel, statistik, cetak dan Excel. Klik nama dokter untuk melihat rincian. Koreksi dan Batal mengembalikan periode serta filter semula.
 - Gunakan browser modern dengan dukungan HTML dialog. Tanpa JavaScript, formulir tetap bisa dibuka melalui panel atau tautan halaman. Fitur pencarian, konfirmasi interaktif dan notifikasi sementara membutuhkan JavaScript.
