@@ -13,3 +13,4 @@ require_once __DIR__ . '/inc/absensi.php';
 require_once __DIR__ . '/inc/jadwal.php';
 require_once __DIR__ . '/inc/koreksi.php';
 require_once __DIR__ . '/inc/rekap-ui.php';
+require_once __DIR__ . '/inc/simrs.php';

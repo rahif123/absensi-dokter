@@ -1,6 +1,6 @@
 # Absensi Praktik Dokter
 
-Aplikasi PHP native + MariaDB untuk mencatat jam masuk dan keluar dokter praktik. Berdiri sendiri, tidak terhubung ke SIMRS Khanza.
+Aplikasi PHP native + MariaDB untuk mencatat jam masuk dan keluar dokter praktik. Mode mandiri atau [sinkronisasi opsional dengan SIMRS](SIMRS.md).
 
 ## Kebutuhan
 - PHP 8+ dengan mysqli (mysqlnd), mbstring dan zlib. Tes XML memerlukan DOM. Backup/restore perlu proc_open dan klien MariaDB lokal.

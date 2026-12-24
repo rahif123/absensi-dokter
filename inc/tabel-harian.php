@@ -5,7 +5,7 @@
   <?php foreach ($baris as $b): ?>
     <tr>
       <td><?= h(substr($b['tanggal'], 8, 2).'/'.substr($b['tanggal'], 5, 2).'/'.substr($b['tanggal'], 0, 4)) ?></td>
-      <td><?= tautanDokter($b, $params) ?><?php if ($b['nama_koreksi']): ?><small>Dikoreksi <?= h($b['nama_koreksi']) ?>: <?= h($b['catatan']) ?></small><?php endif; ?></td>
+      <td><?= tautanDokter($b, $params) ?><?php if ($b['nama_koreksi']): ?><sup class="khusus-cetak">*</sup><small>Dikoreksi <?= h($b['nama_koreksi']) ?>: <?= h($b['catatan']) ?></small><?php endif; ?></td>
       <td><?= h($b['poli']) ?></td>
       <td class="jam"><?= $b['mulai']->format('H:i') ?></td>
       <td class="jam"><?= jam($b['masuk']) ?><?php if ($b['nama_masuk']): ?><small><?= h($b['nama_masuk']) ?></small><?php endif; ?></td>

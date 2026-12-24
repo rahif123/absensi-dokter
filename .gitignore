@@ -1,4 +1,5 @@
 /conf/conf.php
+/conf/simrs.php
 .env
 .env.*
 !.env.example

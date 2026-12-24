@@ -1,0 +1,62 @@
+@page {
+  size:A4 landscape;
+  margin:13mm 14mm 17mm;
+  @bottom-left { content:"REKAP KEHADIRAN DOKTER"; font: bold 8pt Arial; color:#395060; }
+  @bottom-right { content:"Halaman " counter(page) " dari " counter(pages); font:9pt Arial; color:#395060; }
+}
+body { color:#152f3c; font:10pt/1.35 Arial,sans-serif; }
+body > header, main > :not(.hasil-rekap), .hasil-rekap > .ket, .hasil-rekap > h2,
+.hasil-rekap td small, .tanpa-cetak, dialog { display:none !important; }
+main { padding:0; margin:0; max-width:none }
+.hasil-rekap { --tinta:#123746; --aksen:#106658; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.hasil-rekap .kop { display:flex; align-items:center; justify-content:space-between; gap:10mm; padding-bottom:3mm; border-bottom:2pt solid var(--aksen) }
+.kop strong { font-size:16pt; color:var(--tinta); letter-spacing:-.3pt }
+.kop span,.pengesahan span { display:block; color:#435965; font-size:9pt }
+.kop div:last-child { text-align:right; flex-shrink:0 }
+.kop b { font-size:9pt; text-transform:uppercase; letter-spacing:1pt; color:var(--aksen) }
+.hasil-rekap .kepala-laporan h2 { margin:4mm 0 1mm; font-size:15pt; color:var(--tinta) }
+.kepala-laporan p { margin:0 0 1mm }
+.kepala-laporan,.angka-rekap { break-inside:avoid; break-after:avoid }
+.hasil-rekap .angka-rekap { display:grid; grid-template-columns:repeat(5,1fr); gap:0; border:1px solid #abc0c5; margin:4mm 0; border-radius:0 }
+.hasil-rekap .angka-rekap div { border:0; border-left:1px solid #abc0c5; border-radius:0; padding:2mm 4mm; background:#f2f7f7; color:var(--tinta) }
+.hasil-rekap .angka-rekap div:first-child { border:0 }
+.angka-rekap dt { font-size:8pt; text-transform:uppercase; letter-spacing:.6pt }
+.angka-rekap dd { font-size:15pt; line-height:1.2 }
+.hasil-rekap .gulir { overflow:visible; border:0; border-radius:0; margin:0; box-shadow:none }
+.hasil-rekap table { table-layout:fixed; width:100%; border-collapse:collapse; font-size:9.5pt }
+.hasil-rekap table.rapat { font-size:9pt }
+.hasil-rekap thead { display:table-header-group }
+.hasil-rekap tfoot { display:table-row-group }
+.hasil-rekap tr { break-inside:avoid }
+.hasil-rekap table :is(th,td),.hasil-rekap table.rapat :is(th,td) {
+  padding:1.5mm 1.5mm; border:.6pt solid #adbec4; white-space:normal; font-size:inherit; line-height:1.25; text-align:center;
+}
+.hasil-rekap table th { background:#e1edeb; color:var(--tinta); font-weight:700 }
+.hasil-rekap tbody tr:nth-child(even) { background:#f6f9fa }
+.hasil-rekap tfoot td { background:#e1edeb; border-top:1pt solid var(--aksen) }
+.hasil-rekap .nama-dokter { color:inherit; font-weight:600; text-decoration:none }
+.hasil-rekap .st,.hasil-rekap .rapat .st { color:inherit; font-size:inherit; padding:0; border:0; background:none; white-space:normal; font-weight:400 }
+.hasil-rekap .st.telat,.hasil-rekap .st.absen { font-weight:bold }
+.hasil-rekap .st.telat { color:#804507 }
+.hasil-rekap .st.selesai { color:var(--aksen) }
+.hasil-rekap.rincian tr > :nth-child(2) { width:25%; text-align:left }
+.hasil-rekap.rincian tr > :nth-child(3) { width:13%; text-align:left }
+.hasil-rekap.rincian tr > :nth-child(6) { width:15% }
+.hasil-rekap.ringkasan tr > :first-child { width:24%; text-align:left }
+.hasil-rekap.minggu table.rapat { font-size:8pt }
+.hasil-rekap.minggu table.rapat :is(th,td) { padding:1.4mm .5mm }
+.hasil-rekap.minggu tr > :first-child:not([colspan]) { width:16%; text-align:left }
+.hasil-rekap.minggu tr > :nth-child(n+2):nth-child(-n+8) { width:7.6% }
+.hasil-rekap.minggu td div+div { border-top:1px dotted #899; margin-top:1mm; padding-top:1mm }
+.hasil-rekap .catatan-cetak { margin:3mm 0; font-size:8.5pt; color:#394f59; break-inside:avoid }
+.pengesahan { display:flex; justify-content:space-between; text-align:center; padding:4mm 6mm 0; break-inside:avoid; border-top:1px solid #adbec4 }
+.pengesahan div { width:68mm }
+.pengesahan span { padding-top:1mm; margin-top:16mm; border-top:1px solid #465760 }
+
+.hasil-rekap.minggu thead th:nth-child(11) { width:6.5% }
+.hasil-rekap.minggu thead th:last-child { width:7% }
+.hasil-rekap.rincian tr > :first-child { width:11% }
+.hasil-rekap.rincian tr > :nth-child(4) { width:10% }
+.hasil-rekap.rincian tr > :nth-child(5) { width:10% }
+.hasil-rekap.rincian tr > :nth-child(7) { width:7% }
+.hasil-rekap.rincian tr > :nth-child(8) { width:9% }

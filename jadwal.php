@@ -4,6 +4,7 @@ wajibAdmin();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     wajibCsrf();
+    if (modeSimrs()) tolak(403, 'Ubah data melalui SIMRS.');
     $id   = isian($_POST, 'id');
     $aksi = isian($_POST, 'aksi');
     if ($aksi === 'hapus') {
@@ -48,6 +49,8 @@ $jadwal  = jalankan('SELECT j.*, d.nama FROM jadwal j JOIN dokter d ON d.id=j.id
 $poli    = array_unique(array_column($jadwal, 'poli'));
 sort($poli);
 kepala('Jadwal Praktik');
+panelSimrs('jadwal.php');
+if (!modeSimrs()):
 ?>
 <?php if (!$dokter): ?>
 <p class="kotak">Belum ada dokter. Tambahkan dulu di menu <a href="dokter.php">Dokter</a>.</p>
@@ -70,9 +73,9 @@ kepala('Jadwal Praktik');
       <label><input type="<?= $ubah ? 'radio' : 'checkbox' ?>" name="hari[]" value="<?= $n ?>"<?= $ubah && (int)$ubah['hari'] === $n ? ' checked' : '' ?>> <?= $nama ?></label>
       <?php endforeach; ?></div></fieldset>
 <?php akhirForm($ubah ? 'Simpan Perubahan' : 'Simpan', !$ubah); ?>
-<?php endif; ?>
+<?php endif; endif; ?>
 <div class="gulir"><table class="kelola" data-cari="Cari dokter, poli, atau hari">
-  <thead><tr><th>Hari</th><th>Jam praktik</th><th>Dokter</th><th>Poliklinik</th><th>Aksi</th></tr></thead>
+  <thead><tr><th>Hari</th><th>Jam praktik</th><th>Dokter</th><th>Poliklinik</th><?php if (!modeSimrs()): ?><th>Aksi</th><?php endif; ?></tr></thead>
   <tbody>
   <?php foreach ($jadwal as $j): ?>
     <tr>
@@ -80,9 +83,9 @@ kepala('Jadwal Praktik');
       <td class="jam"><?= substr($j['jam_mulai'], 0, 5) ?> – <?= h(substr($j['jam_selesai'], 0, 5)) ?><?= $j['jam_selesai'] < $j['jam_mulai'] ? ' <small>Esok hari</small>' : '' ?></td>
       <td><b><?= h($j['nama']) ?></b><?php if ($j['berlaku_dari'] > date('Y-m-d')): ?><small>Berlaku mulai <?= tanggalIndo(tanggalDari($j['berlaku_dari'])) ?></small><?php endif; ?></td>
       <td><?= h($j['poli']) ?></td>
-      <td><form method="post" class="aksi"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $j['id'] ?>">
+      <?php if (!modeSimrs()): ?><td><form method="post" class="aksi"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $j['id'] ?>">
         <a class="tombol polos" data-dialog href="?ubah=<?= $j['id'] ?>">Ubah</a>
-        <button name="aksi" value="hapus" class="polos" data-tanya="<?= h("Hentikan jadwal {$j['nama']} hari " . NAMA_HARI[$j['hari']] . '?') ?>">Hentikan</button></form></td>
+        <button name="aksi" value="hapus" class="polos" data-tanya="<?= h("Hentikan jadwal {$j['nama']} hari " . NAMA_HARI[$j['hari']] . '?') ?>">Hentikan</button></form></td><?php endif; ?>
     </tr>
   <?php endforeach; ?>
   <?php if (!$jadwal): ?><tr><td colspan="5" class="kosong">Belum ada jadwal.</td></tr><?php endif; ?>

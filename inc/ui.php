@@ -18,7 +18,7 @@ function kepala($judul) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= h($judul) ?> - Absensi Dokter</title>
   <link rel="stylesheet" href="aset/gaya.css?v=3">
-  <?php if ($ini === 'rekap.php'): ?><link rel="stylesheet" href="aset/rekap.css"><?php endif; ?>
+  <?php if ($ini === 'rekap.php'): ?><link rel="stylesheet" href="aset/rekap.css?v=2"><link rel="stylesheet" href="aset/cetak.css" media="print"><?php endif; ?>
 </head>
 <body>
 <header>

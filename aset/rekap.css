@@ -46,3 +46,4 @@
  .hasil-rekap .rapat { font-size:9px }
  .hasil-rekap .rapat td,.hasil-rekap .rapat th { padding:4px; font-size:inherit }
 }
+@media screen { .khusus-cetak { display:none !important } }

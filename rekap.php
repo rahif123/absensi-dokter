@@ -30,28 +30,5 @@ $total = totalDokter($dokter);
 $aktif = array_filter([$filter['dokter'], $filter['poli'], statusRekap()[$filter['status']] ?? ''], fn($v) => $v !== '');
 kepala('Rekap Absensi Dokter');
 bilahRekap($p,$filter,$dari,$sampai,$polis);
-?>
-<section class="hasil-rekap">
-  <?php if ($detail): ?>
-    <a class="tanpa-cetak" href="<?= h(urlRekap(['detail'=>''] + $params)) ?>">← Kembali ke daftar dokter</a>
-  <?php endif; ?>
-  <h2><?= $detail ? h($namaDetail['nama']).' · ' : '' ?><?= h($periode) ?></h2>
-  <?php if ($aktif): ?><p class="ket">Filter aktif · <?= h(implode(' · ', $aktif)) ?></p><?php endif; ?>
-  <dl class="angka-rekap">
-    <?php foreach (['jadwal'=>'Jadwal','hadir'=>'Hadir','tepat'=>'Tepat waktu','telat'=>'Terlambat','absen'=>'Tidak hadir'] as $k=>$label): ?>
-      <div class="<?= $k ?>"><dt><?= $label ?></dt><dd><?= $total[$k] ?></dd></div>
-    <?php endforeach; ?>
-  </dl>
-  <p class="ket">Tepat waktu mencakup kedatangan hingga <?= TOLERANSI_TERLAMBAT ?> menit setelah jadwal mulai.<?= $detail ? '' : ' Pilih nama dokter untuk melihat rincian.' ?></p>
-  <?php
-  if ($rincian) {
-      require __DIR__.'/inc/tabel-harian.php';
-  } elseif ($jenis === 'mingguan') {
-      $senin = $dari;
-      require __DIR__.'/inc/tabel-mingguan.php';
-  } else {
-      require __DIR__.'/inc/tabel-bulanan.php';
-  }
-  ?>
-</section>
-<?php kaki();
+require __DIR__.'/inc/laporan.php';
+kaki();

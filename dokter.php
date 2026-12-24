@@ -4,6 +4,7 @@ wajibAdmin();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     wajibCsrf();
+    if (modeSimrs()) tolak(403, 'Ubah data melalui SIMRS.');
     $id   = isian($_POST, 'id');
     $nama = isian($_POST, 'nama');
     $aksi = isian($_POST, 'aksi');
@@ -45,22 +46,24 @@ $dokter = jalankan('SELECT d.*, COUNT(j.id) AS jadwal FROM dokter d LEFT JOIN ja
                     GROUP BY d.id ORDER BY d.aktif DESC, d.nama');
 $ubah = isian($_GET, 'ubah') !== '' ? satuBaris('SELECT id,nama FROM dokter WHERE id=?', [isian($_GET, 'ubah')]) : null;
 kepala('Daftar Dokter');
+panelSimrs('dokter.php');
+if (!modeSimrs()):
 mulaiForm('dokter.php', $ubah ? 'Ubah Dokter' : 'Tambah Dokter', 'simpan', true, (bool)$ubah);
 ?>
 <?php if ($ubah): ?><input type="hidden" name="id" value="<?= $ubah['id'] ?>"><?php endif; ?>
 <label class="penuh">Nama dokter<input name="nama" autocomplete="off" placeholder="Misalnya dr. Andi Pratama" value="<?= h($ubah['nama'] ?? '') ?>" maxlength="100" required></label>
-<?php akhirForm($ubah ? 'Simpan Perubahan' : 'Simpan', !$ubah); ?>
+<?php akhirForm($ubah ? 'Simpan Perubahan' : 'Simpan', !$ubah); endif; ?>
 <div class="gulir"><table class="kelola" data-cari="Cari nama dokter">
-  <thead><tr><th>Nama</th><th class="angka">Jadwal per minggu</th><th>Status</th><th>Aksi</th></tr></thead>
+  <thead><tr><th>Nama</th><th class="angka">Jadwal per minggu</th><th>Status</th><?php if (!modeSimrs()): ?><th>Aksi</th><?php endif; ?></tr></thead>
   <tbody>
   <?php foreach ($dokter as $d): ?>
     <tr>
       <td><b><?= h($d['nama']) ?></b></td>
       <td class="angka"><?= $d['jadwal'] ?></td>
       <td><?= statusAktif($d['aktif']) ?></td>
-      <td><form method="post" class="aksi"><a class="tombol polos" href="?ubah=<?= $d['id'] ?>" data-dialog>Ubah</a><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $d['id'] ?>">
+      <?php if (!modeSimrs()): ?><td><form method="post" class="aksi"><a class="tombol polos" href="?ubah=<?= $d['id'] ?>" data-dialog>Ubah</a><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $d['id'] ?>">
         <?php if ($d['aktif']): ?><button name="aksi" value="nonaktif" class="polos" data-tanya="<?= h("Nonaktifkan {$d['nama']} dan hentikan semua jadwalnya?") ?>">Nonaktifkan</button>
-        <?php else: ?><button name="aksi" value="aktif" class="polos">Aktifkan</button><?php endif; ?></form></td>
+        <?php else: ?><button name="aksi" value="aktif" class="polos">Aktifkan</button><?php endif; ?></form></td><?php endif; ?>
     </tr>
   <?php endforeach; ?>
   <?php if (!$dokter): ?><tr><td colspan="4" class="kosong">Belum ada dokter.</td></tr><?php endif; ?>
