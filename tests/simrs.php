@@ -53,6 +53,8 @@ try {
     ujiSync($j && $j['kode_poli_simrs']==='P' && satuBaris("SELECT hari FROM jadwal WHERE jam_mulai='22:00'")['hari']==7,'impor & AKHAD');
     sinkronSimrs($c,false);
     ujiSync(count(jalankan('SELECT id FROM jadwal'))===2,'tanpa duplikasi');
+    // Jadwal dianggap sudah berlaku sejak kemarin agar hasil tidak bergantung pada jam tes dijalankan.
+    jalankan('UPDATE jadwal SET berlaku_dari=? WHERE id=?',[date('Y-m-d',strtotime('yesterday')),$j['id']]);
     jalankan('INSERT INTO absensi(id_jadwal,tanggal,masuk) VALUES (?,?,?)',[$j['id'],date('Y-m-d'),date('Y-m-d').' 08:00:00']);
     $server->query("UPDATE jadwal SET jam_mulai='09:00' WHERE kd_dokter='001'");
     $server->query("UPDATE dokter SET nm_dokter='Anita' WHERE kd_dokter='001'");

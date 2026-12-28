@@ -80,6 +80,18 @@ cek($ambil()['keluar']===null,'koreksi');
 cek(count(daftarBelumKeluar($t->modify('+10 hours')))>0,'pengingat');
 cek(satuBaris('SELECT id FROM koreksi WHERE id_jadwal=?',[$b['id_jadwal']])!==null,'riwayat');
 
+// Jadwal sejak 00:00 selalu sudah mulai saat tes dijalankan.
+jalankan('INSERT INTO dokter(nama) VALUES (?)',[$nama.'b']);
+$id2=db()->insert_id;
+$kini=new DateTimeImmutable('today');
+$besok=$kini->modify('+1 day')->format('Y-m-d');
+$pesan=simpanJadwal($id2,null,[$kini->format('N')],'A','00:00','23:59');
+$j2=satuBaris('SELECT * FROM jadwal WHERE id_dokter=?',[$id2]);
+cek($j2['berlaku_dari']===$besok && $pesan===tanggalIndo(new DateTimeImmutable($besok)),'jadwal baru yang sudah mulai berlaku besok');
+jalankan('UPDATE jadwal SET berlaku_dari=? WHERE id=?',[$kini->modify('-7 days')->format('Y-m-d'),$j2['id']]);
+simpanJadwal($id2,$j2['id'],[],'','','');
+cek(satuBaris('SELECT berlaku_sampai FROM jadwal WHERE id=?',[$j2['id']])['berlaku_sampai']===$kini->format('Y-m-d'),'praktik hari ini tetap di rekap');
+
 $kolom = fn($rows) => totalDokter(ringkasDokter($rows, false));
 $harian = $kolom(barisAbsensi($t,$t,$sekarang));
 $ekspor = transaksi(fn() => $kolom(iterasiAbsensi($t,$t,$sekarang)));

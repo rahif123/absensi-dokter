@@ -39,7 +39,7 @@ Saat memasang virtual host, verifikasi akses HTTP ke .git, alat, conf, inc dan t
 - Terlambat: masuk lebih dari `TOLERANSI_TERLAMBAT` menit setelah jam mulai.
 - Tidak hadir: jam praktik sudah selesai tanpa absen masuk. Aturan ini berlaku juga untuk jadwal lama. Arsip izin tidak lagi mengubah rekap atau memblokir absen masuk.
 - Minggu rekap: Senin sampai Minggu. Praktik lewat tengah malam dihitung di tanggal mulainya.
-- Jadwal yang diubah tidak mengubah rekap lama. Perubahan berlaku setelah tanggal praktik terakhir yang sudah tercatat, termasuk absen dini untuk besok.
+- Jadwal yang diubah tidak mengubah rekap lama. Perubahan berlaku setelah tanggal praktik terakhir yang sudah tercatat, termasuk absen dini untuk besok. Jika jam mulai praktik hari ini sudah lewat, jadwal baru, perubahan, atau penghentiannya berlaku mulai besok.
 - Jadwal dokter tidak boleh bertabrakan, termasuk di pergantian hari dan minggu. Jadwal berurutan boleh berbagi batas.
 
 ## Pengujian

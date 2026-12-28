@@ -39,6 +39,12 @@ foreach ([[1,'01:59',true],[1,'02:00',false],[7,'23:00',true],[7,'21:00',true],[
     $b=array_replace($a,['hari'=>$h,'jam_mulai'=>$jam,'jam_selesai'=>'03:00']);
     cek(bentrok($a,$b)===$ya && bentrok($b,$a)===$ya,'bentrok '.$jam);
 }
+// 2024-02-29 adalah Kamis.
+foreach ([['07:59:59',4,'2024-02-29'],['08:00:00',4,'2024-03-01'],['16:00:00',4,'2024-03-01'],['16:00:00',5,'2024-02-29']] as [$jam,$h,$efektif]) {
+    foreach (['08:00','08:00:00'] as $mulai) {
+        cek(tanggalEfektif(['hari'=>$h,'jam_mulai'=>$mulai], new DateTimeImmutable("$hari $jam"))===$efektif, "efektif $h $jam");
+    }
+}
 $asli = $hitung($pagi, ['masuk'=>"$hari 22:01:35"]);
 $ubah = waktuKoreksi($asli, ['masuk'=>$hari.'T22:01','keluar'=>'2024-03-01T01:00'], new DateTimeImmutable($pagi));
 cek($ubah['masuk'] === "$hari 22:01:35", 'detik tidak hilang');
