@@ -27,8 +27,7 @@
 .angka-rekap div { padding:14px 18px; background:white; border:1px solid var(--line); border-radius:12px }
 .angka-rekap dt { font-weight:600; font-size:.87rem }
 .angka-rekap dd { font-size:1.8rem; font-weight:700; font-variant-numeric:tabular-nums }
-.angka-rekap .hadir { color:var(--green-dark); background:var(--green-soft) }
-.angka-rekap .tepat { color:var(--blue); background:var(--blue-soft) }
+.angka-rekap .tepat { color:var(--green-dark); background:var(--green-soft) }
 .angka-rekap .telat { color:var(--amber); background:var(--amber-soft) }
 .angka-rekap .absen { color:var(--red); background:var(--red-soft) }
 .hasil-rekap .gulir { margin-top:12px }
@@ -47,7 +46,10 @@
  .pilih-rekap label,.pilihan { flex-basis:100% }
  .filter-rekap { padding:12px }
  .hasil-rekap table { min-width:760px }
- .hasil-rekap table td:first-child,.hasil-rekap table th:first-child { position:sticky; left:0; background:white; max-width:120px; overflow-wrap:anywhere }
+ /* Nama dokter tetap terlihat saat digeser. Pada rincian satu dokter, yang menempel tanggalnya. */
+ .hasil-rekap:not(.rincian:has(.nama-dokter)) tr > :first-child:not([colspan]),
+ .hasil-rekap.rincian:has(.nama-dokter) tr > :nth-child(2) { position:sticky; left:0; min-width:130px; max-width:130px; overflow-wrap:break-word }
+ .hasil-rekap tbody td { background:white }
 }
 @media print {
  @page { size:A4 landscape }

@@ -2,7 +2,7 @@
 <div class="gulir"><table data-rekap class="rapat">
   <thead><tr><th>Dokter</th>
     <?php for ($i = 0; $i < 7; $i++): $h = $senin->modify("+$i days"); ?><th><?= substr(NAMA_HARI[$i + 1], 0, 3) ?> <?= $h->format('j/n') ?></th><?php endfor; ?>
-    <th class="angka">Jadwal</th><th class="angka">Hadir</th><th class="angka">Terlambat</th><th class="angka">Tepat waktu</th><th class="angka">Tidak hadir</th><th class="angka">Total praktik</th></tr></thead>
+    <th class="angka lipat">Jadwal</th><th class="angka lipat">Hadir</th><th class="angka lipat">Terlambat</th><th class="angka lipat">Tepat waktu</th><th class="angka lipat">Tidak hadir</th><th class="angka lipat">Total praktik</th></tr></thead>
   <tbody>
   <?php foreach ($dokter as $d): ?>
     <tr>
