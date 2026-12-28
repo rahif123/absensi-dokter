@@ -175,11 +175,12 @@ document.addEventListener('submit', e => {
   tanya.showModal();
 });
 
+const normal = s => s.toLocaleLowerCase('id').replace(/\s+/g, ' ').trim();
+
 function pasangPencarian(tabel) {
   const kepala = [...tabel.tHead.rows[0].cells].map(el => el.textContent.trim());
   const daftar = [...tabel.tBodies[0].rows].filter(tr => !tr.querySelector('.kosong'));
   if (!daftar.length) return;
-  const normal = s => s.toLocaleLowerCase('id').replace(/\s+/g, ' ').trim();
   const isi = daftar.map(tr => [...tr.cells].map((td, i) => {
     if (tabel.classList.contains('kelola') && i > 0 && kepala[i] !== 'Aksi') td.dataset.label = kepala[i];
     return td.querySelector('form') ? '' : td.textContent;
@@ -237,6 +238,91 @@ document.querySelectorAll('.gulir table:not([data-rekap])').forEach(t => {
   if (t.tHead && t.tBodies.length) pasangPencarian(t);
 });
 
+// Ganti daftar bawaan browser pada filter dokter. Tanpa JavaScript datalist tetap berfungsi.
+function pasangPilihan(input) {
+  const pilihan = [...input.list.options].map(o => ({nama: o.value, ket: o.getAttribute('label') || ''}));
+  input.removeAttribute('list');
+  input.spellcheck = false;
+  const wadah = document.createElement('div');
+  wadah.className = 'pilihan';
+  const label = input.closest('label');
+  label.before(wadah);
+  const daftar = document.createElement('ul');
+  daftar.id = 'pilihan-' + input.name;
+  daftar.hidden = true;
+  daftar.setAttribute('role', 'listbox');
+  daftar.setAttribute('aria-label', input.placeholder);
+  wadah.append(label, daftar);
+  const atribut = {role: 'combobox', 'aria-autocomplete': 'list', 'aria-controls': daftar.id, 'aria-expanded': 'false'};
+  Object.entries(atribut).forEach(([k, v]) => input.setAttribute(k, v));
+
+  let sorot = -1;
+  const tandai = i => {
+    daftar.querySelector('.sorot')?.classList.remove('sorot');
+    sorot = i;
+    const el = daftar.querySelectorAll('[role=option]')[i];
+    if (!el) return input.removeAttribute('aria-activedescendant');
+    el.classList.add('sorot');
+    el.scrollIntoView({block: 'nearest'});
+    input.setAttribute('aria-activedescendant', el.id);
+  };
+  const tutup = () => {
+    daftar.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    tandai(-1);
+  };
+  const buka = kata => {
+    const cocok = pilihan.filter(p => normal(p.nama).includes(normal(kata)));
+    if (!kata) cocok.unshift({nama: '', ket: ''});
+    daftar.replaceChildren(...cocok.map((p, i) => {
+      const li = document.createElement('li');
+      li.id = daftar.id + '-' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(normal(p.nama) === normal(input.value)));
+      li.textContent = p.nama || input.placeholder;
+      if (p.ket) {
+        const ket = document.createElement('span');
+        ket.className = 'st mati';
+        ket.textContent = p.ket;
+        li.append(' ', ket);
+      }
+      li.onclick = () => { input.value = p.nama; tutup(); };
+      return li;
+    }));
+    if (!cocok.length) {
+      const li = document.createElement('li');
+      li.className = 'ket';
+      li.setAttribute('role', 'presentation');
+      li.textContent = 'Dokter tidak ditemukan.';
+      daftar.append(li);
+    }
+    daftar.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    tandai(-1);
+    daftar.querySelector('[aria-selected=true]')?.scrollIntoView({block: 'nearest'});
+  };
+  // Saat dibuka tampilkan semua dokter, baru disaring ketika pengguna mengetik.
+  input.addEventListener('click', () => { if (daftar.hidden) buka(''); });
+  input.addEventListener('input', () => buka(input.value));
+  input.addEventListener('blur', tutup);
+  daftar.addEventListener('mousedown', e => e.preventDefault());
+  input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (daftar.hidden) buka('');
+      const n = daftar.querySelectorAll('[role=option]').length;
+      if (n) tandai(e.key === 'ArrowDown' ? (sorot + 1) % n : (sorot < 1 ? n : sorot) - 1);
+    } else if (e.key === 'Enter' && sorot >= 0) {
+      e.preventDefault();
+      daftar.querySelector('.sorot').click();
+    } else if (e.key === 'Escape' && !daftar.hidden) {
+      e.preventDefault();
+      tutup();
+    }
+  });
+}
+document.querySelectorAll('.filter-rekap input[list]').forEach(pasangPilihan);
 // Jam berjalan mengikuti jam server, bukan jam komputer petugas.
 const jam = document.getElementById('jam');
 if (jam) {
