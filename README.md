@@ -8,7 +8,7 @@ Aplikasi PHP native + MariaDB untuk mencatat jam masuk dan keluar dokter praktik
 - Aktifkan Apache mod_alias, mod_dir dan mod_authz_core. Batasi akses virtual host ke localhost atau subnet LAN yang disetujui dan gunakan HTTPS di LAN. Jangan sajikan root repo lewat server bawaan PHP karena .htaccess diabaikan.
 
 ## Pemasangan
-1. Salin `conf/conf.contoh.php` menjadi `conf/conf.php`, lalu isi database, nama RS, dan toleransi terlambat.
+1. Salin `conf/conf.contoh.php` menjadi `conf/conf.php`, lalu isi database dan nama RS.
 2. Jalankan `php alat/pasang.php USERNAME "Nama Lengkap"`. Perintah ini membuat tabel dan akun admin, lalu menampilkan passwordnya. Aman dijalankan ulang.
 3. Pastikan Apache membaca `.htaccess` (`AllowOverride All`), supaya folder `conf` dan `alat` tidak bisa dibuka lewat browser.
 
@@ -36,7 +36,7 @@ Saat memasang virtual host, verifikasi akses HTTP ke .git, alat, conf, inc dan t
 ## Aturan perhitungan
 - Waktu absen memakai jam server.
 - Absen masuk dibuka `BUKA_ABSEN` menit sebelum jam mulai sampai jam selesai. Absen keluar ditutup 6 jam setelah jam selesai. Di luar itu, admin mencatatnya lewat Koreksi.
-- Terlambat: masuk lebih dari `TOLERANSI_TERLAMBAT` menit setelah jam mulai.
+- Terlambat: masuk setelah jam mulai, tanpa toleransi. Dihitung per menit, jadi masuk 08:00:59 untuk jadwal 08:00 masih tepat waktu. Aturan ini berlaku juga untuk rekap lama.
 - Tidak hadir: jam praktik sudah selesai tanpa absen masuk. Aturan ini berlaku juga untuk jadwal lama. Arsip izin tidak lagi mengubah rekap atau memblokir absen masuk.
 - Minggu rekap: Senin sampai Minggu. Praktik lewat tengah malam dihitung di tanggal mulainya.
 - Jadwal yang diubah tidak mengubah rekap lama. Perubahan berlaku setelah tanggal praktik terakhir yang sudah tercatat, termasuk absen dini untuk besok. Jika jam mulai praktik hari ini sudah lewat, jadwal baru, perubahan, atau penghentiannya berlaku mulai besok.

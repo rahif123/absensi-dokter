@@ -11,8 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ip       = $_SERVER['REMOTE_ADDR'];
     $gagal    = satuBaris('SELECT COUNT(*) AS ip, COALESCE(SUM(username=?), 0) AS akun FROM login_gagal
                            WHERE ip=? AND waktu > NOW() - INTERVAL 15 MINUTE', [$username, $ip]);
-    $akun = satuBaris('SELECT COUNT(*) AS n FROM login_gagal WHERE username=? AND waktu > NOW() - INTERVAL 15 MINUTE', [$username]);
-    if ($akun['n'] >= 15 || $gagal['akun'] >= 5 || $gagal['ip'] >= 30) {
+    // Batas hanya per komputer, supaya orang lain tidak bisa mengunci akun.
+    if ($gagal['akun'] >= 5 || $gagal['ip'] >= 30) {
         pindah('login.php', 'Terlalu banyak percobaan gagal. Coba lagi 15 menit lagi.', 'gagal');
     }
     $row = satuBaris('SELECT * FROM pengguna WHERE username=? AND aktif=1', [$username]);

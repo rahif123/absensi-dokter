@@ -5,7 +5,6 @@ if (!getenv('ABSENSI_TEST_USER')) exit(2);
 const ABSENSI_UJI = true;
 const DB_HOST = '127.0.0.1';
 const BUKA_ABSEN = 30;
-const TOLERANSI_TERLAMBAT = 15;
 define('DB_USER', getenv('ABSENSI_TEST_USER'));
 define('DB_PASSWORD', (string)getenv('ABSENSI_TEST_PASSWORD'));
 define('DB_NAMA', 'absensi_test_'.bin2hex(random_bytes(6)));
@@ -64,6 +63,14 @@ try {
     $server->query("DELETE FROM jadwal WHERE kd_dokter='002'");
     sinkronSimrs($c,false);
     ujiSync(satuBaris("SELECT aktif FROM dokter WHERE kode_simrs='002'")['aktif']==0,'nonaktif');
+    // Dimajukan ke jam yang sudah lewat: praktik hari ini tetap memakai jadwal lama.
+    $server->query("INSERT INTO dokter VALUES ('004','Dina')");
+    $server->query("INSERT INTO jadwal VALUES ('004','P','$hari','23:59','00:30')");
+    sinkronSimrs($c,false);
+    $server->query("UPDATE jadwal SET jam_mulai='00:00',jam_selesai='23:00' WHERE kd_dokter='004'");
+    sinkronSimrs($c,false);
+    $slot = jalankan("SELECT j.berlaku_dari,j.berlaku_sampai FROM jadwal j JOIN dokter d ON j.id_dokter=d.id WHERE d.kode_simrs='004' ORDER BY j.id");
+    ujiSync(count($slot)===2 && $slot[0]['berlaku_sampai']===date('Y-m-d') && $slot[1]['berlaku_dari']===date('Y-m-d',strtotime('tomorrow')),'jadwal dimajukan');
     $server->query("UPDATE dokter SET nm_dokter='Batal' WHERE kd_dokter='001'");
     $server->query("INSERT INTO jadwal VALUES ('001','P','$hari','10:00','13:00')");
     $gagal=false;

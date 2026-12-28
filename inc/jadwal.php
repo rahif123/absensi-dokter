@@ -31,9 +31,14 @@ function tanggalEfektif(array $j, DateTimeImmutable $sekarang): string {
     return ($mulai ? $sekarang->modify('+1 day') : $sekarang)->format('Y-m-d');
 }
 
-// Dipanggil setelah baris dokter dikunci dalam transaksi yang sama. Mengembalikan tanggal mulai berlaku.
+// Tanggal paling awal saat semua slot baru bisa berlaku bersama.
+function efektifSemua(array $slot): string {
+    $sekarang = new DateTimeImmutable();
+    return max([$sekarang->format('Y-m-d'), ...array_map(fn($j) => tanggalEfektif($j, $sekarang), array_values($slot))]);
+}
+
+// Dipanggil setelah baris dokter dikunci dalam transaksi yang sama.
 function tambahJadwal($idDokter, $baru, $tgl) {
-    $tgl = max($tgl, tanggalEfektif($baru, new DateTimeImmutable()));
     $baru['berlaku_dari'] = $tgl;
     $baru['berlaku_sampai'] = null;
     foreach (jalankan('SELECT * FROM jadwal WHERE id_dokter=? AND (berlaku_sampai IS NULL OR berlaku_sampai>=DATE_SUB(?, INTERVAL 1 DAY))',
@@ -42,14 +47,14 @@ function tambahJadwal($idDokter, $baru, $tgl) {
     }
     jalankan('INSERT INTO jadwal (id_dokter,poli,hari,jam_mulai,jam_selesai,berlaku_dari) VALUES (?,?,?,?,?,?)',
         [$idDokter, $baru['poli'], $baru['hari'], $baru['jam_mulai'], $baru['jam_selesai'], $tgl]);
-    return $tgl;
 }
 
-function tutupJadwal($id, $idDokter) {
+// $minimal: tanggal pengganti mulai berlaku, supaya tidak ada hari tanpa jadwal lama maupun baru.
+function tutupJadwal($id, $idDokter, $minimal = '') {
     $j = satuBaris('SELECT * FROM jadwal WHERE id=? AND id_dokter=? AND berlaku_sampai IS NULL FOR UPDATE', [$id, $idDokter]);
     if (!$j) throw new DomainException('Jadwal telah berubah.');
     $akhir = satuBaris('SELECT MAX(tanggal) AS t FROM absensi WHERE id_jadwal=?', [$id])['t'];
-    $tgl = tanggalEfektif($j, new DateTimeImmutable());
+    $tgl = max($minimal, tanggalEfektif($j, new DateTimeImmutable()));
     if ($akhir && $akhir >= $tgl) $tgl = (new DateTimeImmutable($akhir))->modify('+1 day')->format('Y-m-d');
     if ($j['berlaku_dari'] >= $tgl) {
         jalankan('DELETE FROM jadwal WHERE id=?', [$id]);
@@ -62,12 +67,10 @@ function tutupJadwal($id, $idDokter) {
 function simpanJadwal($dokter, $id, $hari, $poli, $mulai, $selesai) {
     return transaksi(function () use ($dokter, $id, $hari, $poli, $mulai, $selesai) {
         kunciDokter($dokter);
-        $tgl = $id ? tutupJadwal($id, $dokter) : date('Y-m-d');
-        $efektif = $tgl;
-        foreach ($hari as $h) {
-            $mulaiBerlaku = tambahJadwal($dokter, ['hari'=>$h, 'poli'=>$poli, 'jam_mulai'=>$mulai, 'jam_selesai'=>$selesai], $tgl);
-            $efektif = max($efektif, $mulaiBerlaku);
-        }
-        return tanggalIndo(new DateTimeImmutable($efektif));
+        $slot = array_map(fn($h) => ['hari'=>$h, 'poli'=>$poli, 'jam_mulai'=>$mulai, 'jam_selesai'=>$selesai], $hari);
+        $tgl = efektifSemua($slot);
+        if ($id) $tgl = tutupJadwal($id, $dokter, $tgl);
+        foreach ($slot as $baru) tambahJadwal($dokter, $baru, $tgl);
+        return tanggalIndo(new DateTimeImmutable($tgl));
     });
 }

@@ -32,10 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         pindah('pengguna.php', 'Password diganti.');
     }
-    if ($aksi === 'status') {
+    if (in_array($aksi, ['aktif', 'nonaktif'], true)) {
         if ($id === (int)$saya['id']) pindah('pengguna.php', 'Akun sendiri tidak bisa dinonaktifkan.', 'gagal');
-        jalankan('UPDATE pengguna SET aktif=1-aktif WHERE id=?', [$id]);
-        pindah('pengguna.php', 'Status akun diubah.');
+        jalankan('UPDATE pengguna SET aktif=? WHERE id=?', [$aksi === 'aktif' ? 1 : 0, $id]);
+        pindah('pengguna.php', $aksi === 'aktif' ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.');
     }
     tolak(400, 'Permintaan tidak dikenal.');
 }
@@ -69,7 +69,7 @@ else:
       <td><b><?= h($u['nama']) ?></b></td><td><?= h($u['username']) ?></td><td><?= h(ucfirst($u['peran'])) ?></td><td><?= statusAktif($u['aktif']) ?></td>
       <td><div class="aksi"><a class="tombol polos" href="?sandi=<?= $u['id'] ?>" data-dialog>Ganti Password</a>
       <?php if ($u['id'] != $saya['id']): ?><form method="post"><?= inputCsrf() ?><input type="hidden" name="id" value="<?= $u['id'] ?>">
-        <button name="aksi" value="status" class="polos<?= $u['aktif'] ? ' bahaya' : '' ?>" data-tanya="<?= h(($u['aktif'] ? 'Nonaktifkan' : 'Aktifkan') . ' akun ' . $u['nama'] . '?') ?>"><?= $u['aktif'] ? 'Nonaktifkan' : 'Aktifkan' ?></button></form><?php endif; ?></div></td>
+        <button name="aksi" value="<?= $u['aktif'] ? 'nonaktif' : 'aktif' ?>" class="polos" data-tanya="<?= h(($u['aktif'] ? 'Nonaktifkan' : 'Aktifkan') . ' akun ' . $u['nama'] . '?') ?>"><?= $u['aktif'] ? 'Nonaktifkan' : 'Aktifkan' ?></button></form><?php endif; ?></div></td>
     </tr>
   <?php endforeach; ?>
   </tbody>

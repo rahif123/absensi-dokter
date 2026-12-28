@@ -45,7 +45,7 @@ function hitungBaris(array $j, $tgl, array $a, DateTimeImmutable $sekarang)
         'keluar' => $keluar,
         'status' => $status,
         'label' => LABEL_STATUS[$status],
-        'telat' => $telat > TOLERANSI_TERLAMBAT ? $telat : 0,
+        'telat' => max(0, $telat),
         'lama' => $masuk && $keluar ? $menit($keluar) - $menit($masuk) : null,
         'nama_masuk' => $a['nama_masuk'] ?? null,
         'nama_keluar' => $a['nama_keluar'] ?? null,

@@ -13,6 +13,9 @@ if (PHP_SAPI !== 'cli') {
     ini_set('display_errors', '0');
     ini_set('session.use_only_cookies', '1');
     ini_set('session.gc_maxlifetime', (string)BATAS_DIAM);
+    // Folder sendiri: aplikasi PHP lain di server bisa menghapus sesi di folder bersama lebih cepat.
+    $folderSesi = sys_get_temp_dir() . '/absensi-dokter-sesi';
+    if (is_dir($folderSesi) || @mkdir($folderSesi, 0700) || is_dir($folderSesi)) session_save_path($folderSesi);
     session_name('absensidokter');
     session_start([
         'cookie_httponly' => true,

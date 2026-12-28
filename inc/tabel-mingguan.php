@@ -19,4 +19,4 @@
   </tbody>
   <?php if ($dokter): ?><tfoot><tr><td colspan="8">Total</td><td class="angka"><?= $total['jadwal'] ?></td><td class="angka"><?= $total['hadir'] ?></td><td class="angka"><?= $total['telat'] ?></td><td class="angka"><?= $total['tepat'] ?></td><td class="angka"><?= $total['absen'] ?></td><td class="angka"><?= lamaPraktik($total['menit']) ?></td></tr></tfoot><?php endif; ?>
 </table></div>
-<p class="ket">Jam terjadwal → jam masuk aktual. Terlambat dihitung jika masuk lebih dari <?= TOLERANSI_TERLAMBAT ?> menit setelah jam mulai.</p>
+<p class="ket">Jam terjadwal → jam masuk aktual. Terlambat dihitung jika masuk setelah jam mulai, tanpa toleransi.</p>

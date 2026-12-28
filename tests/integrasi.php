@@ -9,7 +9,6 @@ const DB_HOST = '127.0.0.1';
 if (($argv[1] ?? '') === 'pekerja') {
     define('ABSENSI_UJI', true);
     define('BUKA_ABSEN', 30);
-    define('TOLERANSI_TERLAMBAT', 15);
     require __DIR__ . '/../inti.php';
     [, , $id, $petugas, $aksi, $tgl, $waktu] = $argv;
     $t = new DateTimeImmutable($tgl);
@@ -27,7 +26,34 @@ if (($argv[1] ?? '') === 'pekerja') {
     }
     exit(2);
 }
+// Jalankan satu halaman web sebagai pengguna tertentu, tanpa conf.php.
+if (($argv[1] ?? '') === 'halaman') {
+    [, , $halaman, $idPengguna, $metode] = $argv;
+    define('ABSENSI_UJI', true);
+    define('BUKA_ABSEN', 30);
+    define('NAMA_RS', 'Uji');
+    require __DIR__ . '/../inti.php';
+    $p = satuBaris('SELECT * FROM pengguna WHERE id=?', [$idPengguna]);
+    $_SESSION = ['id_pengguna'=>$p['id'], 'sidik'=>hash('sha256', $p['password_hash']), 'terakhir_aktif'=>time()];
+    $_SERVER['REQUEST_METHOD'] = $metode;
+    $_SERVER['SCRIPT_NAME'] = $halaman;
+    if ($metode === 'POST') {
+        parse_str($argv[5] ?? '', $_POST);
+        $_POST['csrf'] = tokenCsrf();
+    }
+    register_shutdown_function(function () { echo "\nKODE:" . (http_response_code() ?: 200); });
+    require __DIR__ . '/../' . $halaman;
+    exit;
+}
 require __DIR__ . '/run.php';
+
+function kodeHalaman($halaman, $id, $metode = 'GET', array $isi = []) {
+    $p = proc_open([PHP_BINARY, __FILE__, 'halaman', $halaman, $id, $metode, http_build_query($isi)], [1=>['pipe','w']], $pipa);
+    $keluaran = stream_get_contents($pipa[1]);
+    fclose($pipa[1]);
+    proc_close($p);
+    return preg_match('/KODE:(\d+)$/', $keluaran, $m) ? (int)$m[1] : 0;
+}
 
 function ujiParalel($id, $petugas, $aksi, $tgl, $waktu) {
     $proses = $pipa = $hasil = [];
@@ -91,6 +117,34 @@ cek($j2['berlaku_dari']===$besok && $pesan===tanggalIndo(new DateTimeImmutable($
 jalankan('UPDATE jadwal SET berlaku_dari=? WHERE id=?',[$kini->modify('-7 days')->format('Y-m-d'),$j2['id']]);
 simpanJadwal($id2,$j2['id'],[],'','','');
 cek(satuBaris('SELECT berlaku_sampai FROM jadwal WHERE id=?',[$j2['id']])['berlaku_sampai']===$kini->format('Y-m-d'),'praktik hari ini tetap di rekap');
+
+// Dimajukan ke jam yang sudah lewat: praktik hari ini tetap memakai jadwal lama.
+jalankan('INSERT INTO dokter(nama) VALUES (?)',[$nama.'c']);
+$id3=db()->insert_id;
+jalankan('INSERT INTO jadwal(id_dokter,poli,hari,jam_mulai,jam_selesai,berlaku_dari) VALUES (?,?,?,?,?,?)',
+    [$id3,'A',$kini->format('N'),'23:59','00:30',$kini->modify('-7 days')->format('Y-m-d')]);
+simpanJadwal($id3,db()->insert_id,[$kini->format('N')],'A','00:00','23:00');
+$slot=jalankan('SELECT berlaku_dari,berlaku_sampai FROM jadwal WHERE id_dokter=? ORDER BY id',[$id3]);
+cek($slot[0]['berlaku_sampai']===$kini->format('Y-m-d') && $slot[1]['berlaku_dari']===$besok,'jadwal dimajukan');
+
+// Setiap halaman di root harus menolak petugas, kecuali yang disebut di sini.
+jalankan("INSERT INTO pengguna(username,nama,password_hash,peran) VALUES (?,?,'x','petugas')",[$nama.'p',$nama]);
+$petugas=db()->insert_id;
+$bebas=['inti.php','xlsx.php','login.php','logout.php','akun.php','index.php','export.php','rekap.php','rekap-harian.php','rekap-mingguan.php','rekap-bulanan.php'];
+foreach (array_diff(array_map('basename',glob(__DIR__.'/../*.php')),$bebas) as $hal) {
+    foreach (['GET','POST'] as $metode) cek(kodeHalaman($hal,$petugas,$metode)===403,"petugas ditolak $metode $hal");
+    cek(!in_array(kodeHalaman($hal,$admin['id']),[0,403,500],true),"admin diterima $hal");
+}
+$akun=['aksi'=>'tambah','username'=>$nama.'q','nama'=>'Q','peran'=>'admin','password'=>'rahasia-uji'];
+$ada=fn()=>satuBaris('SELECT id,aktif FROM pengguna WHERE username=?',[$nama.'q']);
+kodeHalaman('pengguna.php',$petugas,'POST',$akun);
+cek(!$ada(),'petugas tidak bisa membuat akun');
+kodeHalaman('pengguna.php',$admin['id'],'POST',$akun);
+cek((bool)$ada(),'admin membuat akun');
+foreach (['nonaktif'=>0,'aktif'=>1] as $aksi=>$nilai) {
+    for ($i=0; $i<2; $i++) kodeHalaman('pengguna.php',$admin['id'],'POST',['aksi'=>$aksi,'id'=>$ada()['id']]);
+    cek((int)$ada()['aktif']===$nilai,"$aksi dua kali tidak berbalik");
+}
 
 $kolom = fn($rows) => totalDokter(ringkasDokter($rows, false));
 $harian = $kolom(barisAbsensi($t,$t,$sekarang));

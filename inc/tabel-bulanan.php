@@ -13,4 +13,4 @@ $tampil = function (array $d) {
   </tbody>
   <?php if ($dokter): ?><tfoot><tr><td>Total</td><?php $tampil($total); ?></tr></tfoot><?php endif; ?>
 </table></div>
-<p class="ket">Jadwal mencakup praktik yang sesuai filter, termasuk yang belum berlangsung. Praktik yang belum diabsen keluar tidak ikut dihitung di Total praktik. Terlambat dihitung jika masuk lebih dari <?= TOLERANSI_TERLAMBAT ?> menit setelah jam mulai.</p>
+<p class="ket">Jadwal mencakup praktik yang sesuai filter, termasuk yang belum berlangsung. Praktik yang belum diabsen keluar tidak ikut dihitung di Total praktik. Terlambat dihitung jika masuk setelah jam mulai, tanpa toleransi.</p>

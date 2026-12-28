@@ -20,9 +20,9 @@ cek(!$hitung("$hari 22:17", $masuk)['boleh_masuk'], 'sudah masuk');
 cek($hitung('2024-03-01 01:00',$masuk)['status']==='praktik','lintas');
 cek($hitung($pagi, $akhir)['lama']===224,'durasi');
 cek($hitung($pagi, $masuk)['lama']===null,'belum selesai');
-foreach ([0,14,15,16,59] as $m) {
+foreach ([0,1,15,59] as $m) {
     $b=$hitung($pagi, ['masuk'=>sprintf('%s 22:%02d:59',$hari,$m)]);
-    cek($b['telat']===($m>15 ? $m : 0), "toleransi $m");
+    cek($b['telat']===$m, "terlambat $m");
 }
 $kosong=$hitung($pagi);
 foreach ([[null,$pagi],[$pagi,$pagi],[$pagi,$malam],[null,null]] as [$in,$out]) {
@@ -30,7 +30,7 @@ foreach ([[null,$pagi],[$pagi,$pagi],[$pagi,$malam],[null,null]] as [$in,$out]) 
 }
 cek(validasiKoreksi($kosong,$akhir,'cek')===null,'koreksi malam');
 cek(validasiKoreksi($kosong,$akhir,'')!==null,'alasan');
-$ringkas=totalDokter(ringkasDokter([$kosong,$hitung($pagi,$akhir),$hitung($pagi,['masuk'=>"$hari 22:15:00"])]));
+$ringkas=totalDokter(ringkasDokter([$kosong,$hitung($pagi,$akhir),$hitung($pagi,['masuk'=>"$hari 22:00:59"])]));
 foreach (['menit'=>224,'telat'=>1,'tepat'=>1,'jadwal'=>3,'absen'=>1,'hadir'=>2] as $k=>$v) cek($ringkas[$k]===$v,$k);
 cek(rentangBulan('2024-02')[1]->format('d')==='29','kabisat');
 cek(rentangMinggu(tanggalDari('2023-01-01'))[0]->format('Y-m-d')==='2022-12-26','tahun');

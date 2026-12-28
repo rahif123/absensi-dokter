@@ -2,7 +2,6 @@
 if (PHP_SAPI !== 'cli') exit;
 const ABSENSI_UJI = true;
 const BUKA_ABSEN = 30;
-const TOLERANSI_TERLAMBAT = 15;
 set_exception_handler(function (Throwable $e) {
     fwrite(STDERR, $e->getMessage()." di ".$e->getFile().":".$e->getLine()."\n");
     exit(1);

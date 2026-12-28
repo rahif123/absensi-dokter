@@ -164,7 +164,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const lanjut = tanya.querySelector('[value="ya"]');
   lanjut.textContent = aksi.textContent.trim();
-  lanjut.classList.toggle('keluar', ['hapus','nonaktif','keluar'].includes(aksi.value) || lanjut.textContent === 'Nonaktifkan');
+  lanjut.classList.toggle('keluar', ['hapus','nonaktif','keluar'].includes(aksi.value));
   tanya.querySelector('#pertanyaan').textContent = pesan;
   tanya.returnValue = '';
   tanya.onclose = () => {
@@ -340,6 +340,4 @@ if (jam) {
   }, 60000);
 }
 
-// Rekap langsung berganti saat tanggal dipilih.
-document.querySelectorAll('input[data-otomatis]').forEach(i => i.addEventListener('change', () => i.value && i.form.submit()));
 document.querySelectorAll('[data-cetak]').forEach(b => b.addEventListener('click', () => print()));

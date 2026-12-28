@@ -108,8 +108,8 @@ input[type=radio], input[type=checkbox] { min-height: 0; accent-color: var(--gre
 .kelola:has(.aksi) th:last-child { text-align: right; }
 .kelola:has(.aksi) td:last-child { width: 1%; white-space: nowrap; }
 .kelola button, .kelola .tombol { font-size: .875rem; padding: 6px 11px; min-height: 35px; }
-.kelola [value=nonaktif], .kelola [value=hapus], .kelola .bahaya { color: var(--red); }
-.kelola [value=nonaktif]:hover, .kelola [value=hapus]:hover, .kelola .bahaya:hover { background: var(--red-soft); }
+.kelola [value=nonaktif], .kelola [value=hapus] { color: var(--red); }
+.kelola [value=nonaktif]:hover, .kelola [value=hapus]:hover { background: var(--red-soft); }
 .st { border-radius: 999px; }
 .st.hidup { color: var(--green-dark); background: var(--green-soft); }
 .st.mati { background: #edf0f1; color: #576160; }

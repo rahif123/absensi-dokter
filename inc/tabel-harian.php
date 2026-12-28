@@ -18,4 +18,4 @@
   <?php if (!$baris): ?><tr><td colspan="<?= $admin ? 9 : 8 ?>" class="kosong">Tidak ada data untuk periode dan filter ini.</td></tr><?php endif; ?>
   </tbody>
 </table></div>
-<p class="ket">Nama kecil di bawah jam adalah petugas yang mencatat. Terlambat dihitung jika masuk lebih dari <?= TOLERANSI_TERLAMBAT ?> menit setelah jam mulai.</p>
+<p class="ket">Nama kecil di bawah jam adalah petugas yang mencatat. Terlambat dihitung jika masuk setelah jam mulai, tanpa toleransi.</p>

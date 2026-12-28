@@ -107,14 +107,18 @@ function terapkanSimrs($data, $sumber): string {
             $id = $old['id'];
         }
         $sisa = $d['jadwal'];
-        $tanggal = date('Y-m-d');
+        $hapus = [];
         foreach (jalankan('SELECT * FROM jadwal WHERE id_dokter=? AND berlaku_sampai IS NULL FOR UPDATE',[$id]) as $j) {
             $key = kunciSlot($j);
             if (isset($sisa[$key])) {
                 unset($sisa[$key]);
                 continue;
             }
-            $tanggal = max($tanggal, tutupJadwal($j['id'],$id));
+            $hapus[] = $j['id'];
+        }
+        $minimal = $tanggal = efektifSemua($sisa);
+        foreach ($hapus as $idJadwal) {
+            $tanggal = max($tanggal, tutupJadwal($idJadwal,$id,$minimal));
             $tutup++;
         }
         foreach ($sisa as $slot) {
