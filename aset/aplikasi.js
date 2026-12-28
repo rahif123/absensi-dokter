@@ -164,7 +164,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const lanjut = tanya.querySelector('[value="ya"]');
   lanjut.textContent = aksi.textContent.trim();
-  lanjut.classList.toggle('keluar', ['hapus','nonaktif','keluar'].includes(aksi.value));
+  lanjut.classList.toggle('bahaya', ['hapus','nonaktif'].includes(aksi.value));
   tanya.querySelector('#pertanyaan').textContent = pesan;
   tanya.returnValue = '';
   tanya.onclose = () => {

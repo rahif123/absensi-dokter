@@ -1,7 +1,7 @@
 :root {
   --green: #11704A; --green-dark: #0C5A3B; --green-soft: #E6F2EC;
   --amber: #96600A; --amber-soft: #FBF1DD; --red: #C62F2B; --red-soft: #FBE7E6;
-  --blue: #1A5FB4; --blue-soft: #E3EEFB; --bg: #F5F9F7; --line: #D9DFE3; --text: #1D2B25; --muted: #5E6B66;
+  --blue: #1A5FB4; --bg: #F5F9F7; --line: #D9DFE3; --text: #1D2B25; --muted: #5E6B66;
 }
 * { box-sizing: border-box; margin: 0; }
 body { font: 15px/1.45 'Outfit', 'Segoe UI', sans-serif; color: var(--text); background: var(--bg); }
@@ -45,16 +45,17 @@ tfoot td { font-weight: 700; background: var(--green-soft); }
 
 button, .tombol { font: inherit; font-weight: 700; border: 1px solid var(--green); background: var(--green); color: #fff; padding: 8px 16px; cursor: pointer; text-decoration: none; white-space: nowrap; }
 button:hover, .tombol:hover { background: var(--green-dark); }
-button.keluar { background: var(--red); border-color: var(--red); }
-button.keluar:hover { background: #A32521; }
-button:disabled, button:disabled:hover { background: #E9EDEB; border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+button.bahaya { background: var(--red); border-color: var(--red); }
+button.bahaya:hover { background: #A32521; }
 button.polos, .tombol.polos { background: #fff; color: var(--green-dark); border-color: var(--line); }
 button.polos:hover, .tombol.polos:hover { background: var(--green-soft); }
+button:disabled, button:disabled:hover { background: #E9EDEB; border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 .absen button { min-width: 130px; padding: 11px 16px; }
+.absen .polos:enabled { border-color: var(--green); }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 label { font-weight: 600; font-size: .88rem; }
-input, select { font: inherit; padding: 8px 10px; border: 1px solid #AEB9B4; background: #fff; color: var(--text); display: block; margin-top: 4px; max-width: 100%; }
+input, select { font: inherit; padding: 8px 10px; border: 1px solid #7F8C86; background: #fff; color: var(--text); display: block; margin-top: 4px; max-width: 100%; }
 .bilah input { margin: 0; }
 .isian { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
 fieldset { border: 0; padding: 0; }

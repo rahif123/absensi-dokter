@@ -59,7 +59,7 @@ const TAB_REKAP = ['harian','mingguan','bulanan','rentang'];
 
 function statusRekap() {
     return ['hadir'=>'Hadir', 'tepat'=>'Tepat waktu', 'telat'=>'Terlambat',
-            'akan'=>'Belum waktunya', 'belum'=>'Belum masuk', 'absen'=>'Tidak hadir'];
+            'akan'=>LABEL_STATUS['akan'], 'belum'=>LABEL_STATUS['belum'], 'absen'=>LABEL_STATUS['absen']];
 }
 
 function statusMasuk($b) {
