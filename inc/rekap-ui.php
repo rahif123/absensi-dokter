@@ -24,7 +24,7 @@ function pindahPeriode($jenis, $awal, $akhir, $arah = 0) {
     };
 }
 
-function bilahRekap($p, $filter, $dari, $sampai, $polis) {
+function bilahRekap($p, $filter, $dari, $sampai, $polis, $pilihanDokter) {
     $jenis = $p['jenis'];
     $acuan = isset($p['tanggal']) ? tanggalRekap($p['tanggal']) : $dari;
     $hari = new DateTimeImmutable('today');
@@ -43,7 +43,6 @@ function bilahRekap($p, $filter, $dari, $sampai, $polis) {
     </div>
     <form class="filter-rekap tanpa-cetak" action="rekap.php" method="get">
       <input type="hidden" name="jenis" value="<?= $jenis ?>">
-      <?php if ($filter['detail'] !== ''): ?><input type="hidden" name="detail" value="<?= h($filter['detail']) ?>"><?php endif; ?>
       <div class="geser-rekap">
         <a class="tombol polos" aria-label="Periode sebelumnya" href="<?= h(urlRekap(pindahPeriode($jenis,$acuan,$sampai,-1) + $filter)) ?>">‹</a>
         <?php foreach ($p as $k=>$v): if ($k === 'jenis') continue; ?>
@@ -55,7 +54,15 @@ function bilahRekap($p, $filter, $dari, $sampai, $polis) {
         <a class="tombol polos" href="<?= h(urlRekap(pindahPeriode($jenis,$hari,$hari) + $filter)) ?>">Hari Ini</a>
       </div>
       <div class="pilih-rekap">
-        <label>Dokter<input type="search" name="dokter" placeholder="Cari nama dokter" maxlength="100" value="<?= h($filter['dokter']) ?>"></label>
+        <label>Dokter<select name="detail">
+          <option value="">Semua dokter</option>
+          <?php foreach ($pilihanDokter as $id=>$opsi): ?>
+            <option value="<?= (int)$id ?>"<?= (string)$id === $filter['detail'] ? ' selected' : '' ?>><?= h($opsi['nama']) ?><?= $opsi['aktif'] ? '' : ' (nonaktif)' ?></option>
+          <?php endforeach; ?>
+        </select></label>
+        <?php if ($filter['detail'] === ''): ?>
+          <label>Cari nama<input type="search" name="dokter" placeholder="Ketik sebagian nama" maxlength="100" value="<?= h($filter['dokter']) ?>"></label>
+        <?php endif; ?>
         <label>Poliklinik<select name="poli"><option value="">Semua poli</option>
           <?php foreach ($polis as $poli): ?><option<?= $filter['poli'] === $poli ? ' selected' : '' ?> value="<?= h($poli) ?>"><?= h($poli) ?></option><?php endforeach; ?>
         </select></label>

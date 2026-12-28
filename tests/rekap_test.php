@@ -21,3 +21,13 @@ cek(cocokRekap(['telat'=>0]+$rb,['status'=>'tepat']+$rf),'masuk sesuai jadwal');
 cek(!isset(statusRekap()['izin']), 'filter lama dihapus');
 cek(statusMasuk(['masuk'=>null,'status'=>'belum'])==='belum','praktik masih berjalan');
 cek(statusMasuk(['masuk'=>null,'status'=>'absen'])==='absen','tidak hadir');
+
+foreach (TAB_REKAP as $tab) {
+    [$pp,$ff,$awal,$akhir] = parameterRekap(['jenis'=>$tab,'detail'=>'2','dokter'=>'anto','poli'=>'IGD & Anak']);
+    cek(cocokRekap($rb,$ff) && !cocokRekap(['id_dokter'=>3]+$rb,$ff), 'dokter spesifik '.$tab);
+    ob_start();
+    bilahRekap($pp,$ff,$awal,$akhir,[],[2=>['nama'=>'Ani & B','aktif'=>0]]);
+    $html = ob_get_clean();
+    cek(str_contains($html,'value="2" selected>Ani &amp; B (nonaktif)') && substr_count($html,'name="detail"')===1,'pilihan dokter '.$tab);
+    cek(preg_match('/export[.]php[^"]*detail=2/', $html),'ekspor dokter '.$tab);
+}

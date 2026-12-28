@@ -112,6 +112,8 @@ function parameterRekap(array $input) {
         || mb_strlen($filter['dokter']) > 100 || mb_strlen($filter['poli']) > 100) {
         throw new InvalidArgumentException('Filter rekap tidak valid.');
     }
+    // Pilihan dokter spesifik mengesampingkan pencarian nama sebelumnya.
+    if ($filter['detail'] !== '') $filter['dokter'] = '';
     return [$p, $filter, $dari, $sampai, $periode];
 }
 

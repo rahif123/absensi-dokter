@@ -16,7 +16,8 @@ $detail = $filter['detail'] !== '';
 $rincian = $detail || $jenis === 'harian';
 $sekarang = new DateTimeImmutable();
 $polis = array_column(jalankan('SELECT DISTINCT poli FROM jadwal ORDER BY poli'), 'poli');
-$namaDetail = $detail ? satuBaris('SELECT nama FROM dokter WHERE id=?', [$filter['detail']]) : null;
+$pilihanDokter = array_column(jalankan('SELECT id, nama, aktif FROM dokter ORDER BY aktif DESC, nama, id'), null, 'id');
+$namaDetail = $pilihanDokter[$filter['detail']] ?? null;
 if ($detail && !$namaDetail) tolak(404, 'Dokter tidak ditemukan.');
 [$baris,$dokter] = transaksi(function () use ($dari,$sampai,$sekarang,$filter,$rincian,$jenis) {
     $data = dataRekap($dari,$sampai,$sekarang,$filter);
@@ -29,6 +30,6 @@ if ($detail && !$namaDetail) tolak(404, 'Dokter tidak ditemukan.');
 $total = totalDokter($dokter);
 $aktif = array_filter([$filter['dokter'], $filter['poli'], statusRekap()[$filter['status']] ?? ''], fn($v) => $v !== '');
 kepala('Rekap Absensi Dokter');
-bilahRekap($p,$filter,$dari,$sampai,$polis);
+bilahRekap($p,$filter,$dari,$sampai,$polis,$pilihanDokter);
 require __DIR__.'/inc/laporan.php';
 kaki();
