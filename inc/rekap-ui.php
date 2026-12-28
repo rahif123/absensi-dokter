@@ -54,15 +54,15 @@ function bilahRekap($p, $filter, $dari, $sampai, $polis, $pilihanDokter) {
         <a class="tombol polos" href="<?= h(urlRekap(pindahPeriode($jenis,$hari,$hari) + $filter)) ?>">Hari Ini</a>
       </div>
       <div class="pilih-rekap">
-        <label>Dokter<select name="detail">
-          <option value="">Semua dokter</option>
-          <?php foreach ($pilihanDokter as $id=>$opsi): ?>
-            <option value="<?= (int)$id ?>"<?= (string)$id === $filter['detail'] ? ' selected' : '' ?>><?= h($opsi['nama']) ?><?= $opsi['aktif'] ? '' : ' (nonaktif)' ?></option>
+        <label>Dokter
+          <input type="search" name="dokter" list="daftar-dokter" autocomplete="off" maxlength="100"
+                 placeholder="Semua dokter" value="<?= h($pilihanDokter[$filter['detail']]['nama'] ?? $filter['dokter']) ?>">
+        </label>
+        <datalist id="daftar-dokter">
+          <?php foreach ($pilihanDokter as $opsi): ?>
+            <option value="<?= h($opsi['nama']) ?>"<?= $opsi['aktif'] ? '' : ' label="Nonaktif"' ?>></option>
           <?php endforeach; ?>
-        </select></label>
-        <?php if ($filter['detail'] === ''): ?>
-          <label>Cari nama<input type="search" name="dokter" placeholder="Ketik sebagian nama" maxlength="100" value="<?= h($filter['dokter']) ?>"></label>
-        <?php endif; ?>
+        </datalist>
         <label>Poliklinik<select name="poli"><option value="">Semua poli</option>
           <?php foreach ($polis as $poli): ?><option<?= $filter['poli'] === $poli ? ' selected' : '' ?> value="<?= h($poli) ?>"><?= h($poli) ?></option><?php endforeach; ?>
         </select></label>

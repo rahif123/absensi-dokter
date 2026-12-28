@@ -25,9 +25,17 @@ cek(statusMasuk(['masuk'=>null,'status'=>'absen'])==='absen','tidak hadir');
 foreach (TAB_REKAP as $tab) {
     [$pp,$ff,$awal,$akhir] = parameterRekap(['jenis'=>$tab,'detail'=>'2','dokter'=>'anto','poli'=>'IGD & Anak']);
     cek(cocokRekap($rb,$ff) && !cocokRekap(['id_dokter'=>3]+$rb,$ff), 'dokter spesifik '.$tab);
+    $opsiUji = [2=>['nama'=>'Ani & B','aktif'=>0],3=>['nama'=>'Ani & Budi','aktif'=>1]];
+    $cari = array_replace($ff, ['detail'=>'','dokter'=>'ani & b']);
+    cek(pilihDokterRekap($cari,$opsiUji) === $ff, 'nama lengkap menjadi ID '.$tab);
+    foreach (['ani',''] as $teks) {
+        $sebagian = ['dokter'=>$teks] + $cari;
+        cek(pilihDokterRekap($sebagian,$opsiUji) === $sebagian, 'cari sebagian atau semua '.$tab);
+    }
     ob_start();
-    bilahRekap($pp,$ff,$awal,$akhir,[],[2=>['nama'=>'Ani & B','aktif'=>0]]);
+    bilahRekap($pp,$ff,$awal,$akhir,[],$opsiUji);
     $html = ob_get_clean();
-    cek(str_contains($html,'value="2" selected>Ani &amp; B (nonaktif)') && substr_count($html,'name="detail"')===1,'pilihan dokter '.$tab);
+    cek(str_contains($html,'value="Ani &amp; B" label="Nonaktif"') && substr_count($html,'name="dokter"')===1
+        && !str_contains($html,'name="detail"') && str_contains($html,'list="daftar-dokter"'),'satu filter dokter '.$tab);
     cek(preg_match('/export[.]php[^"]*detail=2/', $html),'ekspor dokter '.$tab);
 }

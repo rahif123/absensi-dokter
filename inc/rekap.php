@@ -117,6 +117,20 @@ function parameterRekap(array $input) {
     return [$p, $filter, $dari, $sampai, $periode];
 }
 
+// Nama dokter unik. Pilihan lengkap menjadi ID untuk tautan periode dan Excel.
+function pilihDokterRekap(array $filter, array $pilihan): array {
+    if ($filter['dokter'] === '' || $filter['detail'] !== '') return $filter;
+    $nama = mb_strtolower($filter['dokter']);
+    foreach ($pilihan as $id => $opsi) {
+        if (mb_strtolower($opsi['nama']) === $nama) {
+            $filter['detail'] = (string)$id;
+            $filter['dokter'] = '';
+            break;
+        }
+    }
+    return $filter;
+}
+
 function urlRekap(array $parameter, $halaman = 'rekap.php') {
     return $halaman.'?'.http_build_query(array_filter($parameter, fn($v) => $v !== '' && $v !== null));
 }

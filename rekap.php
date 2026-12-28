@@ -10,13 +10,14 @@ try {
     kaki();
     exit;
 }
+$pilihanDokter = array_column(jalankan('SELECT id, nama, aktif FROM dokter ORDER BY aktif DESC, nama, id'), null, 'id');
+$filter = pilihDokterRekap($filter, $pilihanDokter);
 $params = $p + $filter;
 $jenis = $p['jenis'];
 $detail = $filter['detail'] !== '';
 $rincian = $detail || $jenis === 'harian';
 $sekarang = new DateTimeImmutable();
 $polis = array_column(jalankan('SELECT DISTINCT poli FROM jadwal ORDER BY poli'), 'poli');
-$pilihanDokter = array_column(jalankan('SELECT id, nama, aktif FROM dokter ORDER BY aktif DESC, nama, id'), null, 'id');
 $namaDetail = $pilihanDokter[$filter['detail']] ?? null;
 if ($detail && !$namaDetail) tolak(404, 'Dokter tidak ditemukan.');
 [$baris,$dokter] = transaksi(function () use ($dari,$sampai,$sekarang,$filter,$rincian,$jenis) {
