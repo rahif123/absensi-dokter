@@ -22,9 +22,15 @@ if (!$dariDaftar && is_array($_GET['rekap'] ?? null)) {
 }
 $nilai = fn($w) => $w ? (new DateTimeImmutable($w))->format('Y-m-d\TH:i') : '';
 $isi   = ['masuk' => $nilai($b['masuk']), 'keluar' => $nilai($b['keluar']), 'catatan' => ''];
+$tgl   = ['masuk' => substr($isi['masuk'], 0, 10) ?: $b['mulai']->format('Y-m-d'), 'keluar' => substr($isi['keluar'], 0, 10) ?: $b['selesai']->format('Y-m-d')];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     wajibCsrf();
-    $isi   = ['masuk' => isian($_POST, 'masuk'), 'keluar' => isian($_POST, 'keluar'), 'catatan' => isian($_POST, 'catatan')];
+    $isi['catatan'] = isian($_POST, 'catatan');
+    foreach (['masuk', 'keluar'] as $k) {
+        $tgl[$k] = isian($_POST, "tanggal_$k");
+        $pukul   = isian($_POST, "jam_$k");
+        $isi[$k] = $pukul === '' ? '' : $tgl[$k] . 'T' . $pukul;
+    }
     try {
         $waktu = waktuKoreksi($b, $isi, $sekarang);
         simpanKoreksi($b, $waktu, $isi, $admin, $sekarang, isian($_POST, 'awal'));
@@ -43,10 +49,12 @@ kepala('Koreksi Absensi');
   <?= inputCsrf() ?>
   <input type="hidden" name="awal" value="<?= h($_SERVER['REQUEST_METHOD'] === 'POST' ? isian($_POST, 'awal') : versiPraktik($b)) ?>">
   <h2><?= h($b['nama']) ?>, <?= h($b['poli']) ?></h2>
-  <p class="ket" style="margin-bottom:14px"><?= NAMA_HARI[(int)$t->format('N')] ?>, <?= tanggalIndo($t) ?>. Jam praktik <?= $b['mulai']->format('H:i') ?> – <?= $b['selesai']->format('H:i') ?>. Kosongkan waktu jika salah absen.</p>
+  <p class="ket" style="margin-bottom:14px"><?= NAMA_HARI[(int)$t->format('N')] ?>, <?= tanggalIndo($t) ?>. Jam praktik <?= $b['mulai']->format('H:i') ?> – <?= $b['selesai']->format('H:i') ?>. Kosongkan jam jika salah absen.</p>
   <div class="isian">
-    <label>Masuk <input type="datetime-local" name="masuk" value="<?= h($isi['masuk']) ?>"></label>
-    <label>Keluar <input type="datetime-local" name="keluar" value="<?= h($isi['keluar']) ?>"></label>
+    <?php foreach (['masuk', 'keluar'] as $k): ?>
+    <label>Tanggal <?= $k ?> <input type="date" name="tanggal_<?= $k ?>" value="<?= h($tgl[$k]) ?>"></label>
+    <label>Jam <?= $k ?> <?= inputJam("jam_$k", explode('T', $isi[$k], 2)[1] ?? '') ?></label>
+    <?php endforeach; ?>
     <label>Alasan koreksi <input name="catatan" size="40" maxlength="255" value="<?= h($isi['catatan']) ?>" required></label>
     <button>Simpan koreksi</button>
     <a class="tombol polos" href="<?= h($kembali) ?>">Batal</a>

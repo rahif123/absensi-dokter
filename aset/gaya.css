@@ -186,7 +186,7 @@ dialog .toast { position: static; width: auto; grid-column: 1 / -1; background: 
 @media (max-width: 520px) {
   .atas-form, .bawah-form, .isi-form, #pertanyaan { padding: 14px 16px; }
   .isi-form { gap: 12px; }
-  .isi-form label:has(select), .isi-form label:has(input:not([type=time], [type=radio], [type=checkbox])) { grid-column: 1 / -1; }
+  .isi-form label:has(select), .isi-form label:has(input:not(.jam24, [type=radio], [type=checkbox])) { grid-column: 1 / -1; }
   .bawah-form .lagi { width: 100%; }
   .bawah-form button { min-height: 44px; padding-inline: 12px; }
   .hari label { min-height: 40px; }
@@ -194,6 +194,6 @@ dialog .toast { position: static; width: auto; grid-column: 1 / -1; background: 
 @media print { dialog, .toast, .tambah, .panel { display: none !important; } }
 .pencarian select { margin: 0; }
 @media screen and (max-width: 365px) {
-  .isi-form label:has(input[type=time]) { grid-column: 1 / -1; }
+  .isi-form label:has(.jam24) { grid-column: 1 / -1; }
   .kelola .aksi { white-space: normal; }
 }
