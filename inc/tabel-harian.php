@@ -9,7 +9,7 @@
       <td><?= h($b['poli']) ?></td>
       <td class="jam"><?= $b['mulai']->format('H:i') ?></td>
       <td class="jam"><?= jam($b['masuk']) ?><?php if ($b['nama_masuk']): ?><small><?= h($b['nama_masuk']) ?></small><?php endif; ?></td>
-      <td><?= tandaMasuk($b) ?></td>
+      <td><?= tandaMasuk($b) . tandaCepat($b) ?></td>
       <td class="jam"><?= jam($b['keluar']) ?><?php if ($b['nama_keluar']): ?><small><?= h($b['nama_keluar']) ?></small><?php endif; ?></td>
       <td class="jam"><?= lamaPraktik($b['lama']) ?></td>
       <?php if ($admin): ?><td class="tanpa-cetak"><?php if ($b['mulai'] <= $sekarang): ?><a href="<?= h(urlRekap(['jadwal'=>$b['id_jadwal'], 'tanggal'=>$b['tanggal'], 'rekap'=>$params], 'koreksi.php')) ?>">Koreksi</a><?php endif; ?></td><?php endif; ?>

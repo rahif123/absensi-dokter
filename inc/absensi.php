@@ -25,6 +25,8 @@ function hitungBaris(array $j, $tgl, array $a, DateTimeImmutable $sekarang)
     // Selisih dihitung per menit penuh, sesuai jam yang tampil di layar.
     $menit = fn($x) => intdiv((new DateTimeImmutable($x))->getTimestamp(), 60);
     $telat = $masuk ? $menit($masuk) - intdiv($mulai->getTimestamp(), 60) : 0;
+    // Hanya menit di dalam jam praktik yang dihitung, walau absen keluar sebelum jam mulai.
+    $cepat = $masuk && $keluar ? intdiv($selesai->getTimestamp() - max($mulai->getTimestamp(), $menit($keluar) * 60), 60) : 0;
 
     $buka  = $mulai->modify('-' . BUKA_ABSEN . ' minutes');
     $batas = $selesai->modify('+' . BATAS_KELUAR_JAM . ' hours');
@@ -46,6 +48,7 @@ function hitungBaris(array $j, $tgl, array $a, DateTimeImmutable $sekarang)
         'status' => $status,
         'label' => LABEL_STATUS[$status],
         'telat' => max(0, $telat),
+        'cepat' => max(0, $cepat),
         'lama' => $masuk && $keluar ? $menit($keluar) - $menit($masuk) : null,
         'nama_masuk' => $a['nama_masuk'] ?? null,
         'nama_keluar' => $a['nama_keluar'] ?? null,

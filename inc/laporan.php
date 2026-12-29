@@ -27,11 +27,11 @@ if ($filter['status'] !== '') $kriteria[] = 'Status: '.statusRekap()[$filter['st
   <h2><?= $detail ? h($namaDetail['nama']).' · ' : '' ?><?= h($periode) ?></h2>
   <?php if ($aktif): ?><p class="ket">Filter aktif · <?= h(implode(' · ', $aktif)) ?></p><?php endif; ?>
   <dl class="angka-rekap">
-    <?php foreach (['jadwal'=>'Jadwal','hadir'=>'Hadir','tepat'=>'Tepat waktu','telat'=>'Terlambat','absen'=>'Tidak hadir'] as $k=>$label): ?>
+    <?php foreach (['jadwal'=>'Jadwal','hadir'=>'Hadir','tepat'=>'Tepat waktu','telat'=>'Terlambat','cepat'=>'Pulang cepat','absen'=>'Tidak hadir'] as $k=>$label): ?>
       <div class="<?= $k ?>"><dt><?= $label ?></dt><dd><?= $total[$k] ?></dd></div>
     <?php endforeach; ?>
   </dl>
-  <p class="ket">Tepat waktu berarti masuk paling lambat pada jam mulai praktik, tanpa toleransi.<?= $detail ? '' : ' Pilih nama dokter untuk melihat rincian.' ?></p>
+  <p class="ket">Tepat waktu berarti masuk paling lambat pada jam mulai praktik, tanpa toleransi. Pulang cepat berarti absen keluar sebelum jam selesai.<?= $detail ? '' : ' Pilih nama dokter untuk melihat rincian.' ?></p>
   <?php
   if ($rincian) {
       require __DIR__.'/tabel-harian.php';
@@ -44,7 +44,7 @@ if ($filter['status'] !== '') $kriteria[] = 'Status: '.statusRekap()[$filter['st
   ?>
   <div class="khusus-cetak catatan-cetak">
     <p>Setiap jadwal praktik dihitung satu kali. Dokter dinilai tepat waktu bila masuk paling lambat pada jam mulai praktik, tanpa toleransi.</p>
-    <p>Status tidak hadir ditetapkan setelah jam praktik berakhir. Durasi hanya dihitung jika jam keluar tercatat.<?= $format === 'minggu' ? ' Urutan jam: jadwal → masuk aktual.' : '' ?><?= $rincian ? ' Tanda * menunjukkan catatan yang telah dikoreksi.' : '' ?></p>
+    <p>Status tidak hadir ditetapkan setelah jam praktik berakhir. Pulang cepat berarti absen keluar sebelum jam selesai. Durasi hanya dihitung jika jam keluar tercatat.<?= $format === 'minggu' ? ' Urutan jam: jadwal → masuk aktual.' : '' ?><?= $rincian ? ' Tanda * menunjukkan catatan yang telah dikoreksi.' : '' ?></p>
   </div>
   <?php if ($total['jadwal']): ?>
     <div class="khusus-cetak pengesahan">

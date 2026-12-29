@@ -1,0 +1,15 @@
+# Ganti SERVER-ABSENSI dan 192.168.1.10 dengan nama dan IP komputer server.
+[req]
+prompt = no
+default_md = sha256
+distinguished_name = nama
+x509_extensions = server
+
+[nama]
+CN = SERVER-ABSENSI
+
+[server]
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:SERVER-ABSENSI, IP:192.168.1.10

@@ -9,7 +9,7 @@
       <td><?= tautanDokter($d, $params) ?></td>
       <?php for ($i = 0; $i < 7; $i++): ?>
       <td class="jam"><?php foreach ($d['hari'][$senin->modify("+$i days")->format('Y-m-d')] ?? [] as $b): ?>
-        <div><?= $b['mulai']->format('H:i') ?> → <?= jam($b['masuk']) ?><br><?= tandaMasuk($b) ?></div>
+        <div><?= $b['mulai']->format('H:i') ?> → <?= jam($b['masuk']) ?><br><?= tandaMasuk($b) . tandaCepat($b) ?></div>
       <?php endforeach; ?></td>
       <?php endfor; ?>
       <td class="angka"><?= $d['jadwal'] ?></td><td class="angka"><?= $d['hadir'] ?></td><td class="angka"><?= $d['telat'] ?></td><td class="angka"><?= $d['tepat'] ?></td><td class="angka"><?= $d['absen'] ?></td><td class="angka"><?= lamaPraktik($d['menit']) ?></td>
