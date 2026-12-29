@@ -20,6 +20,15 @@ function pesanForm(form, teks) {
   if (teks) pesan.focus();
 }
 
+// Isian seperti 8, 0800, atau 8.30 dirapikan menjadi HH:MM sebelum divalidasi.
+function rapikanJam(teks) {
+  const m = teks.trim().match(/^(\d{1,2})(?:[.:]?(\d{2}))?$/);
+  return m ? m[1].padStart(2, '0') + ':' + (m[2] ?? '00') : teks;
+}
+document.addEventListener('change', e => {
+  if (e.target.matches('.jam24')) e.target.value = rapikanJam(e.target.value);
+}, true);
+
 function aturForm(form) {
   const bidang = form.elements;
   const perbarui = () => {

@@ -65,8 +65,8 @@ if (!modeSimrs()):
     <?php endif; ?>
     <label class="penuh">Poliklinik <input name="poli" list="daftar-poli" maxlength="100" value="<?= h($ubah['poli'] ?? '') ?>" required></label>
     <datalist id="daftar-poli"><?php foreach ($poli as $x): ?><option value="<?= h($x) ?>"><?php endforeach; ?></datalist>
-    <label>Jam mulai <input type="time" name="jam_mulai" value="<?= h(substr($ubah['jam_mulai'] ?? '', 0, 5)) ?>" required></label>
-    <label>Jam selesai <input type="time" name="jam_selesai" value="<?= h(substr($ubah['jam_selesai'] ?? '', 0, 5)) ?>" required></label>
+    <label>Jam mulai <?= inputJam('jam_mulai', substr($ubah['jam_mulai'] ?? '', 0, 5), true) ?></label>
+    <label>Jam selesai <?= inputJam('jam_selesai', substr($ubah['jam_selesai'] ?? '', 0, 5), true) ?></label>
     <p data-malam class="ket penuh" hidden>Praktik berakhir keesokan harinya.</p>
     <fieldset class="penuh"><legend>Hari praktik<?= $ubah ? '' : ' · boleh lebih dari satu' ?></legend><div class="hari">
       <?php foreach (NAMA_HARI as $n => $nama): ?>

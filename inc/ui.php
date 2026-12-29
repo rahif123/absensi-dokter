@@ -17,7 +17,7 @@ function kepala($judul) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= h($judul) ?> - Absensi Dokter</title>
-  <link rel="stylesheet" href="aset/gaya.css?v=5">
+  <link rel="stylesheet" href="aset/gaya.css?v=6">
   <?php if ($ini === 'rekap.php'): ?><link rel="stylesheet" href="aset/rekap.css?v=4"><link rel="stylesheet" href="aset/cetak.css" media="print"><?php endif; ?>
 </head>
 <body>
@@ -57,6 +57,12 @@ function kepala($judul) {
 
 function statusAktif($aktif) {
     return $aktif ? '<span class="st hidup">Aktif</span>' : '<span class="st mati">Nonaktif</span>';
+}
+
+// type="time" mengikuti bahasa browser dan bisa menampilkan AM/PM, jadi jam diisi sebagai teks HH:MM.
+function inputJam($nama, $nilai, $wajib = false) {
+    return '<input class="jam24" name="' . h($nama) . '" value="' . h($nilai) . '" inputmode="numeric" maxlength="5" size="6" autocomplete="off" placeholder="00:00"'
+        . ' pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Format 24 jam, contoh 08:00 atau 16:30"' . ($wajib ? ' required' : '') . '>';
 }
 
 // Tanpa JavaScript formulir tetap tersedia di dalam details.
@@ -104,7 +110,7 @@ function kaki() {
         </div>
       </form>
     </dialog>
-    <script src="aset/aplikasi.js?v=6"></script>
+    <script src="aset/aplikasi.js?v=7"></script>
     </body>
     </html>
     <?php
