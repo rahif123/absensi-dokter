@@ -17,7 +17,7 @@ main { padding:0; margin:0; max-width:none }
 .hasil-rekap .kepala-laporan h2 { margin:4mm 0 1mm; font-size:15pt; color:var(--tinta) }
 .kepala-laporan p { margin:0 0 1mm }
 .kepala-laporan,.angka-rekap { break-inside:avoid; break-after:avoid }
-.hasil-rekap .angka-rekap { display:grid; grid-template-columns:repeat(5,1fr); gap:0; border:1px solid #abc0c5; margin:4mm 0; border-radius:0 }
+.hasil-rekap .angka-rekap { display:grid; grid-template-columns:repeat(6,1fr); gap:0; border:1px solid #abc0c5; margin:4mm 0; border-radius:0 }
 .hasil-rekap .angka-rekap div { border:0; border-left:1px solid #abc0c5; border-radius:0; padding:2mm 4mm; background:#f2f7f7; color:var(--tinta) }
 .hasil-rekap .angka-rekap div:first-child { border:0 }
 .angka-rekap dt { font-size:8pt; text-transform:uppercase; letter-spacing:.6pt }
@@ -36,8 +36,8 @@ main { padding:0; margin:0; max-width:none }
 .hasil-rekap tfoot td { background:#e1edeb; border-top:1pt solid var(--aksen) }
 .hasil-rekap .nama-dokter { color:inherit; font-weight:600; text-decoration:none }
 .hasil-rekap .st,.hasil-rekap .rapat .st { color:inherit; font-size:inherit; padding:0; border:0; background:none; white-space:normal; font-weight:400 }
-.hasil-rekap .st.telat,.hasil-rekap .st.absen { font-weight:bold }
-.hasil-rekap .st.telat { color:#804507 }
+.hasil-rekap .st.telat,.hasil-rekap .st.cepat,.hasil-rekap .st.absen { font-weight:bold }
+.hasil-rekap .st.telat,.hasil-rekap .st.cepat { color:#804507 }
 .hasil-rekap .st.selesai { color:var(--aksen) }
 .hasil-rekap.rincian tr > :nth-child(2) { width:25%; text-align:left }
 .hasil-rekap.rincian tr > :nth-child(3) { width:13%; text-align:left }

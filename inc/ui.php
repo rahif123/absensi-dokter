@@ -2,7 +2,7 @@
 function tandaStatus(array $b) {
     $s = '<span class="st ' . $b['status'] . '">' . h($b['label']) . '</span>';
     if ($b['telat']) $s .= ' <span class="st telat">Terlambat ' . $b['telat'] . ' mnt</span>';
-    return $s;
+    return $s . tandaCepat($b);
 }
 
 function kepala($judul) {
@@ -17,8 +17,8 @@ function kepala($judul) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= h($judul) ?> - Absensi Dokter</title>
-  <link rel="stylesheet" href="aset/gaya.css?v=6">
-  <?php if ($ini === 'rekap.php'): ?><link rel="stylesheet" href="aset/rekap.css?v=4"><link rel="stylesheet" href="aset/cetak.css" media="print"><?php endif; ?>
+  <link rel="stylesheet" href="aset/gaya.css?v=7">
+  <?php if ($ini === 'rekap.php'): ?><link rel="stylesheet" href="aset/rekap.css?v=5"><link rel="stylesheet" href="aset/cetak.css?v=2" media="print"><?php endif; ?>
 </head>
 <body>
 <header>

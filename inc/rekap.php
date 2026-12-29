@@ -32,13 +32,15 @@ function ringkasDokter(iterable $baris, bool $simpanHari = true) {
     $dokter = [];
     foreach ($baris as $b) {
         $d = &$dokter[$b['id_dokter']];
-        $d ??= ['id_dokter' => $b['id_dokter'], 'nama' => $b['nama'], 'hari' => [], 'jadwal' => 0, 'hadir' => 0, 'telat' => 0, 'menit_telat' => 0, 'tepat' => 0,
+        $d ??= ['id_dokter' => $b['id_dokter'], 'nama' => $b['nama'], 'hari' => [], 'jadwal' => 0, 'hadir' => 0, 'telat' => 0, 'menit_telat' => 0, 'cepat' => 0, 'menit_cepat' => 0, 'tepat' => 0,
                 'absen' => 0, 'lupa' => 0, 'menit' => 0];
         if ($simpanHari) $d['hari'][$b['tanggal']][] = $b;
         $d['jadwal']++;
         $d['hadir']       += $b['masuk'] ? 1 : 0;
         $d['telat']       += $b['telat'] ? 1 : 0;
         $d['menit_telat'] += $b['telat'];
+        $d['cepat']       += $b['cepat'] ? 1 : 0;
+        $d['menit_cepat'] += $b['cepat'];
         $d['absen']       += $b['status'] === 'absen' ? 1 : 0;
         $d['lupa']        += $b['status'] === 'lupa' ? 1 : 0;
         $d['menit']       += $b['lama'] ?? 0;
@@ -51,7 +53,7 @@ function ringkasDokter(iterable $baris, bool $simpanHari = true) {
 
 function totalDokter(array $dokter) {
     $total = ['nama' => 'Total'];
-    foreach (['jadwal', 'hadir', 'telat', 'menit_telat', 'tepat', 'absen', 'lupa', 'menit'] as $k) $total[$k] = array_sum(array_column($dokter, $k));
+    foreach (['jadwal', 'hadir', 'telat', 'menit_telat', 'cepat', 'menit_cepat', 'tepat', 'absen', 'lupa', 'menit'] as $k) $total[$k] = array_sum(array_column($dokter, $k));
     return $total;
 }
 
@@ -71,6 +73,10 @@ function tandaMasuk($b) {
     $kelas = $status === 'tepat' ? 'selesai' : $status;
     $menit = $status === 'telat' ? ' '.$b['telat'].' mnt' : '';
     return '<span class="st '.h($kelas).'">'.h(statusRekap()[$status].$menit).'</span>';
+}
+
+function tandaCepat($b) {
+    return $b['cepat'] ? ' <span class="st cepat">Pulang cepat ' . $b['cepat'] . ' mnt</span>' : '';
 }
 
 function tanggalRekap($nilai) {
