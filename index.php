@@ -32,38 +32,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     pindah('index.php', "Absen $aksi {$b['nama']} tercatat pukul " . $sekarang->format('H:i') . '.');
 }
 
+$jumlah = array_count_values(array_column($daftar, 'status'));
 kepala('Absen Hari Ini');
 ?>
 <div class="bilah">
   <strong><?= NAMA_HARI[(int)$sekarang->format('N')] ?>, <?= tanggalIndo($sekarang) ?></strong>
+  <?php if ($daftar): ?><ul class="ringkas" aria-label="Ringkasan hari ini">
+    <?php foreach (['belum', 'lupa', 'praktik', 'akan', 'selesai', 'absen'] as $s): if (isset($jumlah[$s])): ?><li><b><?= $jumlah[$s] ?></b> <?= mb_strtolower(LABEL_STATUS[$s]) ?></li><?php endif; endforeach; ?>
+  </ul><?php endif; ?>
   <span class="kanan" id="jam" data-server="<?= $sekarang->getTimestamp() ?>"><?= $sekarang->format('H:i:s') ?></span>
 </div>
-<div class="gulir"><table class="kartu">
+<div class="gulir"><table class="kartu" data-cari="Cari dokter atau poli">
   <thead><tr><th>Dokter</th><th>Poliklinik</th><th>Jam praktik</th><th>Masuk</th><th>Keluar</th><th>Status</th><th>Absen</th></tr></thead>
+  <?php foreach (kelompokAbsen($daftar, $sekarang) as $kelompok => $isi): ?>
   <tbody>
-  <?php foreach ($daftar as $b): ?>
+    <tr class="kelompok"><th colspan="7" scope="rowgroup"><?= $kelompok ?></th></tr>
+    <?php foreach ($isi as $b): $waktu = $b['mulai']->format('H:i') . ' – ' . $b['selesai']->format('H:i'); ?>
     <tr>
       <td><b><?= h($b['nama']) ?></b><?php if ($b['tanggal'] !== $sekarang->format('Y-m-d')): ?><small>Praktik <?= $b['tanggal'] < $sekarang->format('Y-m-d') ? 'kemarin' : 'besok' ?>, <?= tanggalIndo(new DateTimeImmutable($b['tanggal'])) ?></small><?php endif; ?></td>
       <td><?= h($b['poli']) ?></td>
-      <td class="jam"><?= $b['mulai']->format('H:i') ?> – <?= $b['selesai']->format('H:i') ?></td>
-      <td class="jam" data-label="Masuk"><?= jam($b["masuk"]) ?></td>
-      <td class="jam" data-label="Keluar"><?= jam($b["keluar"]) ?></td>
+      <td class="jam"><?= $waktu ?></td>
+      <td class="jam<?= $b['masuk'] ? '' : ' nihil' ?>" data-label="Masuk"><?= jam($b['masuk']) ?></td>
+      <td class="jam<?= $b['keluar'] ? '' : ' nihil' ?>" data-label="Keluar"><?= jam($b['keluar']) ?></td>
       <td><?= tandaStatus($b) ?></td>
-      <td class="absen">
-        <?php if (!$b['keluar']): $aksi = $b['masuk'] ? 'keluar' : 'masuk'; $boleh = $b["boleh_$aksi"]; ?>
+      <td class="absen"><?php if ($b['boleh_masuk'] || $b['boleh_keluar']): $aksi = $b['masuk'] ? 'keluar' : 'masuk'; ?>
         <form method="post">
           <?= inputCsrf() ?>
           <input type="hidden" name="versi" value="<?= versiPraktik($b) ?>">
           <input type="hidden" name="id_jadwal" value="<?= $b['id_jadwal'] ?>">
           <input type="hidden" name="tanggal" value="<?= $b['tanggal'] ?>">
-          <button name="aksi" value="<?= $aksi ?>" class="<?= $aksi === 'keluar' ? 'polos' : '' ?>" data-tanya="<?= h("Absen $aksi {$b['nama']} ({$b['poli']}) sekarang?") ?>"<?= $boleh ? '' : ' disabled' ?>>Absen <?= $aksi ?></button>
-          <?php if (!$boleh): ?><small><?= ($sekarang < $b['buka'] ? 'Dibuka ' . $b['buka']->format('H:i') : 'Ditutup, hubungi admin') ?></small><?php endif; ?>
+          <button name="aksi" value="<?= $aksi ?>" class="<?= $aksi === 'keluar' ? 'polos' : '' ?>" data-tanya="<?= h("Absen $aksi {$b['nama']}?\n{$b['poli']}, jam praktik $waktu") ?>">Absen <?= $aksi ?></button>
         </form>
-        <?php endif; ?>
-      </td>
+      <?php elseif (!$b['keluar']): ?><span class="ket"><?= $kelompok === 'Nanti' ? 'Dibuka ' . $b['buka']->format('H:i') : 'Ditutup, hubungi admin' ?></span><?php endif; ?></td>
     </tr>
-  <?php endforeach; ?>
-  <?php if (!$daftar): ?><tr><td colspan="7" class="kosong">Tidak ada jadwal praktik hari ini.<?= $petugas['peran'] === 'admin' ? ' Tambahkan di menu <a href="jadwal.php">Jadwal</a>.' : '' ?></td></tr><?php endif; ?>
+    <?php endforeach; ?>
   </tbody>
+  <?php endforeach; ?>
+  <?php if (!$daftar): ?><tbody><tr><td colspan="7" class="kosong">Tidak ada jadwal praktik hari ini.<?= $petugas['peran'] === 'admin' ? ' Tambahkan di menu <a href="jadwal.php">Jadwal</a>.' : '' ?></td></tr></tbody><?php endif; ?>
 </table></div>
 <?php kaki();

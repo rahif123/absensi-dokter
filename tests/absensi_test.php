@@ -28,6 +28,10 @@ foreach (['2024-03-01 02:00:00'=>0,'2024-03-01 03:00:00'=>0,'2024-03-01 01:59:59
     cek($hitung($pagi, ['masuk'=>"$hari 21:40:00",'keluar'=>$out])['cepat']===$m, "pulang cepat $m");
 }
 cek($hitung($pagi, $masuk)['cepat']===0, 'belum keluar bukan pulang cepat');
+$susun = fn($w, $a=[]) => array_key_first(kelompokAbsen([$hitung($w, $a)], new DateTimeImmutable($w)));
+foreach ([["$hari 21:29",[],'Nanti'],["$hari 21:30",[],'Perlu diabsen'],["$hari 23:00",$masuk,'Sedang praktik'],['2024-03-01 02:00:01',$masuk,'Perlu diabsen'],[$pagi,[],'Sudah lewat'],
+    ['2024-03-01 08:00:01',$masuk,'Sudah lewat'],[$pagi,$akhir,'Sudah lewat']] as [$w,$a,$nama]) cek($susun($w,$a)===$nama, "kelompok $w $nama");
+cek(kelompokAbsen([], new DateTimeImmutable($pagi))===[], 'kelompok kosong');
 $kosong=$hitung($pagi);
 foreach ([[null,$pagi],[$pagi,$pagi],[$pagi,$malam],[null,null]] as [$in,$out]) {
     cek(validasiKoreksi($kosong,['masuk'=>$in,'keluar'=>$out],'cek')!==null,'koreksi ditolak');

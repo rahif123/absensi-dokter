@@ -151,6 +151,7 @@ if (bisaModal) {
 const notifikasi = document.querySelector('.sukses');
 if (notifikasi) {
   notifikasi.classList.add('toast');
+  notifikasi.style.top = Math.max(18, document.querySelector('header').getBoundingClientRect().bottom + 12) + 'px';
   const tutup = notifikasi.querySelector('button');
   tutup.hidden = false;
   tutup.onclick = () => notifikasi.remove();
@@ -161,6 +162,7 @@ if (notifikasi) {
   setTimeout(hilangkan, 5500);
 }
 
+const jamTanya = document.createElement('span');
 let disetujui = null;
 document.addEventListener('submit', e => {
   const aksi = e.submitter;
@@ -174,7 +176,7 @@ document.addEventListener('submit', e => {
   const lanjut = tanya.querySelector('[value="ya"]');
   lanjut.textContent = aksi.textContent.trim();
   lanjut.classList.toggle('bahaya', ['hapus','nonaktif'].includes(aksi.value));
-  tanya.querySelector('#pertanyaan').textContent = pesan;
+  tanya.querySelector('#pertanyaan').replaceChildren(pesan, ...(jam ? ['\nJam sekarang ', jamTanya] : []));
   tanya.returnValue = '';
   tanya.onclose = () => {
     if (tanya.returnValue !== 'ya') return;
@@ -188,7 +190,7 @@ const normal = s => s.toLocaleLowerCase('id').replace(/\s+/g, ' ').trim();
 
 function pasangPencarian(tabel) {
   const kepala = [...tabel.tHead.rows[0].cells].map(el => el.textContent.trim());
-  const daftar = [...tabel.tBodies[0].rows].filter(tr => !tr.querySelector('.kosong'));
+  const daftar = [...tabel.tBodies].flatMap(t => [...t.rows]).filter(tr => !tr.matches('.kelompok') && !tr.querySelector('.kosong'));
   if (!daftar.length) return;
   const isi = daftar.map(tr => [...tr.cells].map((td, i) => {
     if (tabel.classList.contains('kelola') && i > 0 && kepala[i] !== 'Aksi') td.dataset.label = kepala[i];
@@ -232,7 +234,8 @@ function pasangPencarian(tabel) {
     });
     kosong.hidden = n !== 0;
     hapus.hidden = !cari.value && !status.value;
-    hitung.textContent = n + ' dari ' + daftar.length + ' baris';
+    // Halaman absen sudah punya ringkasan, jadi jumlah baris hanya tampil saat mencari.
+    hitung.textContent = document.querySelector('#jam') && !cari.value ? '' : n + ' dari ' + daftar.length + ' baris';
   };
   hapus.onclick = () => { cari.value = ''; status.value = ''; saring(); cari.focus(); };
   status.addEventListener('change', saring);
@@ -338,6 +341,7 @@ if (jam) {
   const selisih = Number(jam.dataset.server) * 1000 - Date.now();
   const tampil = () => {
     jam.textContent = new Date(Date.now() + selisih).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }).replaceAll('.', ':');
+    jamTanya.textContent = jam.textContent;
   };
   tampil();
   setInterval(tampil, 1000);

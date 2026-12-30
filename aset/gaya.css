@@ -4,7 +4,7 @@
   --blue: #1A5FB4; --bg: #F5F9F7; --line: #D9DFE3; --text: #1D2B25; --muted: #5E6B66;
 }
 * { box-sizing: border-box; margin: 0; }
-body { font: 15px/1.45 'Outfit', 'Segoe UI', sans-serif; color: var(--text); background: var(--bg); }
+body { font: 15px/1.45 'Segoe UI', sans-serif; color: var(--text); background: var(--bg); }
 header { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
 .brand { font-weight: 700; font-size: 1.1rem; line-height: 1.2; }
 .sub { font-size: .8rem; color: var(--muted); }
@@ -21,6 +21,10 @@ a { color: var(--green); }
 .bilah { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .bilah .kanan { margin-left: auto; }
 .bilah strong { font-size: 1.05rem; }
+.ringkas { margin-left: 8px; display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 0; list-style: none; color: var(--muted); font-size: .88rem; }
+.ringkas b { color: var(--text); }
+.kelompok th { background: var(--bg); color: var(--text); border-top: 1px solid var(--line); }
+tbody:not(:has(tr:not(.tersaring, .kelompok))) .kelompok { display: none !important; }
 #jam { font-size: 1.4rem; font-weight: 700; color: var(--green-dark); font-variant-numeric: tabular-nums; }
 .kotak { background: #fff; border: 1px solid var(--line); padding: 18px; margin-bottom: 18px; }
 .gulir { overflow-x: auto; background: #fff; border: 1px solid var(--line); margin-bottom: 14px; }
@@ -75,13 +79,18 @@ legend { font-weight: 600; font-size: .88rem; padding: 0; }
 @media (max-width: 700px) {
   header, main { padding-left: 16px; padding-right: 16px; }
   .akun { margin-left: 0; }
-  .kartu, .kartu tbody, .kartu tr, .kartu td { display: block; }
+  .kartu, .kartu tbody, .kelompok, .kelompok th { display: block; }
+  .kelompok th { padding-inline: 14px; }
   .kartu thead { display: none; }
-  .kartu tr { padding: 12px 14px; border-top: 1px solid var(--line); }
-  .kartu td { border: 0; padding: 2px 0; }
+  .ringkas { order: 1; flex-basis: 100%; margin-left: 0; }
+  .kartu tr:not(.kelompok) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .kartu td { border: 0; padding: 0; grid-column: 1; }
+  .kartu td:first-child, .kartu td.kosong, .kartu .absen:has(form) { grid-column: 1 / -1; }
+  .kartu td:nth-child(3), .kartu td:nth-child(5), .kartu .absen { grid-column: 2; text-align: right; }
+  .kartu td.kosong { padding: 24px 0; text-align: center; }
+  .kartu .nihil { display: none; }
   .kartu td[data-label]::before { content: attr(data-label) ': '; color: var(--muted); }
-  .kartu .absen small { text-align: center; }
-  .kartu .absen button { width: 100%; margin-top: 8px; }
+  .kartu .absen button { width: 100%; margin-top: 6px; }
 }
 @media print {
   @page { size: A4 landscape; margin: 12mm; }
@@ -140,6 +149,7 @@ dialog::backdrop { background: rgb(9 30 25 / 48%); }
 .atas-form button, .sukses button { min-height: 36px; width: 36px; font-size: 24px; font-weight: 400; background: transparent; border: 0; padding: 0; color: var(--muted); }
 .atas-form button:hover, .sukses button:hover { background: var(--green-soft); color: var(--green-dark); }
 .isi-form, #pertanyaan { padding: 22px 24px; overflow-wrap: anywhere; }
+#pertanyaan { white-space: pre-line; }
 .isi-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .isi-form .penuh { grid-column: 1 / -1; }
 .isi-form label, .isi-form fieldset { min-width: 0; }
@@ -155,7 +165,7 @@ dialog::backdrop { background: rgb(9 30 25 / 48%); }
 .sukses { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: #fff; border: 1px solid #c5ded1; color: var(--green-dark); border-radius: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .sukses span:first-child { border-radius: 50%; background: var(--green); color: white; padding: 2px 7px; }
 .sukses button { margin-left: auto; flex-shrink: 0; }
-.toast { position: fixed; z-index: 5; top: 18px; right: 18px; width: min(390px, calc(100vw - 36px)); box-shadow: 0 6px 30px #143e2921; }
+.toast { position: fixed; z-index: 5; top: 18px; inset-inline: 0; margin-inline: auto; width: min(390px, calc(100vw - 36px)); box-shadow: 0 6px 30px #143e2921; }
 dialog .toast { position: static; width: auto; grid-column: 1 / -1; background: var(--green-soft); box-shadow: none; }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open], .toast { animation: tampil .16s ease-out; }

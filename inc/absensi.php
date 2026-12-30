@@ -70,6 +70,18 @@ function daftarAbsen(DateTimeImmutable $sekarang)
     ));
 }
 
+// Yang harus dikerjakan petugas sekarang tampil paling atas. Urutan jam di dalam kelompok tetap.
+function kelompokAbsen(array $daftar, DateTimeImmutable $sekarang): array
+{
+    $kelompok = ['Perlu diabsen' => [], 'Sedang praktik' => [], 'Nanti' => [], 'Sudah lewat' => []];
+    foreach ($daftar as $b) {
+        if ($b['status'] === 'praktik') $nama = 'Sedang praktik';
+        elseif ($b['boleh_masuk'] || $b['boleh_keluar']) $nama = 'Perlu diabsen';
+        else $nama = $sekarang < $b['buka'] && !$b['masuk'] ? 'Nanti' : 'Sudah lewat';
+        $kelompok[$nama][] = $b;
+    }
+    return array_filter($kelompok);
+}
 
 function daftarBelumKeluar(DateTimeImmutable $sekarang)
 {
